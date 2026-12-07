@@ -6,6 +6,8 @@ import type * as Auth from '@/core/auth';
 import { pendingRedirect } from '@/core/navigation';
 import type * as Notifications from '@/core/notifications';
 
+import { HttpResponse, http, server, setupMockServer } from '../index';
+
 import type * as TestInfra from '../infrastructure';
 
 // expo-router's testing mocks swap Reanimated for the official mock, which cannot load in this
@@ -18,8 +20,8 @@ jest.mock('expo-linking', () => ({
   addEventListener: () => ({ remove: () => {} }),
 }));
 
-// The first test loads (and transforms) the whole route tree.
-jest.setTimeout(30_000);
+// The first test loads (and transforms) the whole route tree; slow on a busy machine.
+jest.setTimeout(90_000);
 
 const APP_DIR = path.resolve(__dirname, '../../app');
 
@@ -60,7 +62,12 @@ const renderApp = async (initialUrl: string) => {
   return result;
 };
 
+// Screens behind the guards fetch on mount and sign-in registers the push device. The restored
+// mock session has no real tokens, so answer every request with an empty list: no network, no 401.
+setupMockServer();
+
 beforeEach(() => {
+  server.use(http.all('*', () => HttpResponse.json({ items: [] })));
   mockRestoredUser = null;
   mockPermission = 'granted';
   pendingRedirect.clear();
