@@ -142,13 +142,6 @@ export const en: Translations = {
     },
   },
   menu: {
-    categories: {
-      starters: 'Starters',
-      mains: 'Mains',
-      hotpotGrill: 'Hotpot & Grill',
-      drinks: 'Drinks',
-      desserts: 'Desserts',
-    },
     inStock: 'In stock',
     soldOut: 'Sold out',
     outOfStockToast: 'Out of stock',
@@ -166,6 +159,10 @@ export const en: Translations = {
       priceLabel: 'Price (VND)',
       categoryLabel: 'Category',
       stockLabel: 'Availability',
+      stockToggle: 'Toggle availability of {{name}}',
+      nameViPlaceholder: 'Bò lúc lắc',
+      nameEnPlaceholder: 'Shaking beef',
+      pricePlaceholder: '185000',
     },
   },
   orders: {

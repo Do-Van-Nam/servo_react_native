@@ -252,8 +252,20 @@ export const createHandlers = ({ baseUrl, latencyMs }: MockOptions) => {
       u('/dishes'),
       authed(({ url }) => {
         const categoryId = url.searchParams.get('categoryId');
-        const list = categoryId ? db.dishes.filter((d) => d.categoryId === categoryId) : db.dishes;
+        const inStock = url.searchParams.get('inStock');
+        const list = db.dishes.filter(
+          (d) =>
+            (!categoryId || d.categoryId === categoryId) &&
+            (inStock === null || d.inStock === (inStock === 'true')),
+        );
         return HttpResponse.json(paginate(list, url));
+      }),
+    ),
+    http.get(
+      u('/dishes/:id'),
+      authed<{ id: string }>(({ params }) => {
+        const row = db.dishes.find((d) => d.id === params.id);
+        return row ? HttpResponse.json(row) : error(404, 'NOT_FOUND', 'Dish not found');
       }),
     ),
     http.post(

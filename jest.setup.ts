@@ -6,6 +6,9 @@ import { useOverlayStore } from '@/design-system/components/overlays';
 
 jest.mock('react-native-reanimated', () => require('./jest/mocks/reanimated'));
 
+// FlashList measures its parent natively; the official setup gives it a fixed viewport.
+require('@shopify/flash-list/jestSetup');
+
 jest.mock('expo-haptics', () => ({
   selectionAsync: jest.fn(() => Promise.resolve()),
   impactAsync: jest.fn(() => Promise.resolve()),

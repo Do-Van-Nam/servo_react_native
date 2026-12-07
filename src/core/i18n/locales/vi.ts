@@ -140,13 +140,6 @@ export const vi = {
     },
   },
   menu: {
-    categories: {
-      starters: 'Khai vị',
-      mains: 'Món chính',
-      hotpotGrill: 'Lẩu & Nướng',
-      drinks: 'Đồ uống',
-      desserts: 'Tráng miệng',
-    },
     inStock: 'Còn hàng',
     soldOut: 'Hết hàng',
     outOfStockToast: 'Món tạm hết',
@@ -164,6 +157,10 @@ export const vi = {
       priceLabel: 'Giá (VND)',
       categoryLabel: 'Danh mục',
       stockLabel: 'Trạng thái',
+      stockToggle: 'Đổi trạng thái còn hàng của {{name}}',
+      nameViPlaceholder: 'Bò lúc lắc',
+      nameEnPlaceholder: 'Shaking beef',
+      pricePlaceholder: '185000',
     },
   },
   orders: {
