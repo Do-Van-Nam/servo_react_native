@@ -1,0 +1,21 @@
+# From the role picker: picks ROLE and types PIN. No relaunch, so the in-memory mock API keeps
+# its data (use it to switch roles in the middle of a flow).
+appId: ${APP_ID || 'com.anhbeo.servo.dev'}
+---
+- extendedWaitUntil:
+    visible:
+      id: role-select
+    timeout: 20000
+- tapOn:
+    id: role-${ROLE}
+- assertVisible:
+    id: pin-screen
+# Maestro evaluates ${...} as JavaScript, so the PIN can be split in place.
+- tapOn:
+    id: pin-key-${PIN.charAt(0)}
+- tapOn:
+    id: pin-key-${PIN.charAt(1)}
+- tapOn:
+    id: pin-key-${PIN.charAt(2)}
+- tapOn:
+    id: pin-key-${PIN.charAt(3)}

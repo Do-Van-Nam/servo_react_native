@@ -1,0 +1,87 @@
+# Whole service loop across roles on one device:
+# waiter orders for B01 (W1 → W2 → W2a) → chef accepts and completes (C1) → waiter serves (W3).
+appId: ${APP_ID || 'com.anhbeo.servo.dev'}
+name: Order goes from waiter to kitchen and back
+tags: [waiter, chef, orders, smoke]
+---
+- runFlow:
+    file: subflows/sign-in.yaml
+    env:
+      ROLE: waiter
+      PIN: '1234'
+- tapOn:
+    id: table-t1
+- assertVisible:
+    id: order-screen
+- tapOn:
+    id: category-mains
+- tapOn:
+    id: dish-add-d201
+- tapOn:
+    id: dish-add-d201
+# Sold out: refused with a toast, nothing added.
+- tapOn:
+    id: dish-add-d205
+- assertVisible:
+    id: toast
+- tapOn:
+    id: category-drinks
+- tapOn:
+    id: dish-add-d401
+- tapOn:
+    id: cart-bar
+- assertVisible:
+    id: cart-sheet
+- tapOn:
+    id: cart-note-d201-notSpicy
+- tapOn:
+    id: cart-send
+- extendedWaitUntil:
+    visible:
+      id: order-status
+    timeout: 10000
+- assertVisible: B01
+
+- runFlow: subflows/sign-out.yaml
+- runFlow:
+    file: subflows/pin-sign-in.yaml
+    env:
+      ROLE: chef
+      PIN: '2345'
+- extendedWaitUntil:
+    visible:
+      id: kitchen-queue
+    timeout: 10000
+- tapOn:
+    id: 'kitchen-accept-.*'
+    childOf:
+      id: 'kitchen-order-.*'
+      containsChild:
+        text: '.*B01.*'
+- tapOn:
+    id: 'kitchen-complete-.*'
+    childOf:
+      id: 'kitchen-order-.*'
+      containsChild:
+        text: '.*B01.*'
+
+- runFlow: subflows/sign-out.yaml
+- runFlow:
+    file: subflows/pin-sign-in.yaml
+    env:
+      ROLE: waiter
+      PIN: '1234'
+- tapOn:
+    id: tab-orders
+- tapOn:
+    id: 'order-serve-.*'
+    childOf:
+      id: 'order-.*'
+      containsChild:
+        text: '.*B01.*'
+- assertNotVisible:
+    id: 'order-serve-.*'
+    childOf:
+      id: 'order-.*'
+      containsChild:
+        text: '.*B01.*'

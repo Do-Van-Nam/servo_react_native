@@ -136,3 +136,12 @@ Mỗi mục: **Quyết định** · Lý do · Hệ quả / cách đảo ngược
 - **Bàn được chọn khi mở W4**: bàn trong `?tableId=` nếu còn cần thanh toán; nếu không thì bàn đầu tiên đang chờ thanh toán; nếu không nữa thì bàn đầu tiên đang phục vụ. Mở W4 cho bàn đang phục vụ thì gửi `request-bill` một lần cho mỗi bàn (G4, lỗi không chặn màn).
 - **Nút xác nhận** bị khoá, kèm nhãn "Chọn phương thức thanh toán", cho tới khi chọn phương thức; cũng khoá khi hoá đơn rỗng hoặc đang gửi. Cách này thay cho toast báo "chưa chọn phương thức" trong prototype.
 - **Sau khi thanh toán**: làm mới tables, orders, kitchen, payments, dashboard; đặt sẵn biên nhận vào cache rồi chuyển sang W5. In hoá đơn và gửi Zalo / email gọi endpoint rồi hiện toast (G13).
+
+## D22. Gọi món, trạng thái đơn, bếp (W2, W2a, W3, C1, C2)
+
+- **Một query cho mọi màn đơn**: W3, C1, C2 và các badge trên tab cùng đọc `[orders, 'active']`; cấu hình bếp nằm ở `[kitchen, 'settings']`. Mọi màn luôn thấy cùng một dữ liệu và chỉ tốn một request polling.
+- **Polling**: màn hình dùng `useLiveRefetchInterval`, chỉ chạy khi màn đang focus. Badge trên tab luôn poll mỗi `CONSTANTS.LIVE_REFETCH_MS` vì layout tab không bao giờ mất focus; TanStack Query vẫn dừng khi app ở nền hoặc offline.
+- **Optimistic**: nhận đơn, hoàn thành, đã mang ra bàn đổi danh sách ngay (đơn đã mang ra biến mất); lỗi thì trả lại như cũ kèm toast. Lượt làm mới sau mỗi thay đổi bị bỏ qua khi còn thay đổi khác đang chạy, để không ghi đè lên nhau.
+- **Giỏ order**: mỗi bàn một giỏ, lưu MMKV ở `orders.cart` kèm `lastTableId` (G5). Đăng xuất thì xoá cả bản trong bộ nhớ (listener `session.onSignOut` đăng ký trong `di.ts` của feature). Ghi chú lưu dạng mã `NoteCode` và dịch ở client (G15).
+- **Trễ**: badge "TRỄ" chỉ hiện cho đơn chờ hoặc đang nấu đã chờ ≥ ngưỡng (`GET /settings/kitchen`, mặc định 15 phút). Đơn đã xong mà quá ngưỡng chỉ tô đỏ thời gian. Thời gian chờ tính lại mỗi 60 giây (G10).
+- **Highlight từ push / deep link** (`?highlight=`): thẻ đơn có viền `brand.light`; trên phone, C1 tự chuyển sang cột chứa đơn đó.

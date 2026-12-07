@@ -32,16 +32,11 @@ tags: [manager, auth]
     timeout: 10000
 
 - runFlow: subflows/sign-out.yaml
-- tapOn:
-    id: role-waiter
-- tapOn:
-    id: pin-key-4
-- tapOn:
-    id: pin-key-3
-- tapOn:
-    id: pin-key-2
-- tapOn:
-    id: pin-key-1
+- runFlow:
+    file: subflows/pin-sign-in.yaml
+    env:
+      ROLE: waiter
+      PIN: '4321'
 - extendedWaitUntil:
     visible:
       id: tab-tables
