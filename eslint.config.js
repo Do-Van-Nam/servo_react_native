@@ -244,7 +244,7 @@ module.exports = defineConfig([
     },
   },
   {
-    files: ['**/*.test.{ts,tsx}', 'src/test/**', 'jest.setup.ts'],
-    rules: { 'no-restricted-imports': 'off' },
+    files: ['**/*.test.{ts,tsx}', 'src/test/**', 'jest.setup.ts', 'jest/**'],
+    rules: { 'no-restricted-imports': 'off', '@typescript-eslint/no-require-imports': 'off' },
   },
 ]);

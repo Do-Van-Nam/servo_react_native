@@ -32,3 +32,19 @@ Mỗi mục: **Quyết định** · Lý do · Hệ quả / cách đảo ngược
 ## D6. Test: RNTL 14 + test-renderer 1.3
 
 - RNTL 14 dùng API async (`await render`, `await fireEvent`), cần `test-renderer@1.3` cho React 19.3.
+
+## D7. Styling: react-native-unistyles v3
+
+- Unistyles 3.9 tương thích SDK 58 (RN 0.88, New Architecture, Nitro Modules) → dùng đúng như tech stack, không cần ThemeProvider tự viết.
+- Token tách 2 tầng: `design-system/tokens` (primitive: palette, typography, spacing, radius, shadow, motion, size, zIndex) và `design-system/theme` (semantic colors cho dark / light). Component chỉ dùng `theme.colors.*` (semantic) và các token — không hex, không số "ma".
+- Theme dark là mặc định (thiết kế chỉ có dark); light suy ra theo cùng hệ màu. Người dùng chọn Hệ thống / Tối / Sáng, lưu MMKV, áp dụng qua `UnistylesRuntime` (không re-render toàn cây).
+- `StyleSheet` của `react-native` bị chặn bằng lint (`no-restricted-imports`) để mọi style đi qua Unistyles.
+
+## D8. Reanimated trong Jest
+
+- Runtime JS của Reanimated 4 trong Jest kéo theo nhánh web (cần DOM). Dùng mock gọn `jest/mocks/reanimated.js` (animation kết thúc ngay, layout animation no-op) — test kiểm tra hành vi, không kiểm tra animation.
+- `react-native-web` được cài lại (peer của expo-router / reanimated web utils), cho phép chạy `expo start --web` khi cần.
+
+## D9. Overlay toàn cục
+
+- Toast / Dialog / Sheet dùng một Zustand store trong design-system và API mệnh lệnh `toast.show()`, `await dialog.confirm()`, `sheet.open()` gọi được từ bất kỳ đâu (kể cả notification handler). Host (`ToastHost`, `DialogHost`, `SheetHost`) mount một lần ở root layout.
