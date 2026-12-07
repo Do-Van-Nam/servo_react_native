@@ -1,5 +1,6 @@
 import type { Infrastructure } from '@/core/di';
 import { createAuthModule } from '@/features/auth/di';
+import { createDashboardModule } from '@/features/dashboard/di';
 import { createNotificationsModule } from '@/features/notifications/di';
 
 /**
@@ -10,6 +11,7 @@ import { createNotificationsModule } from '@/features/notifications/di';
 export const createContainer = (infra: Infrastructure) => ({
   infra,
   auth: createAuthModule(infra),
+  dashboard: createDashboardModule(infra),
   notifications: createNotificationsModule(infra),
 });
 
