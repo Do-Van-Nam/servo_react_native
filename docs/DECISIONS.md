@@ -96,3 +96,23 @@ Mỗi mục: **Quyết định** · Lý do · Hệ quả / cách đảo ngược
 - Màn giải thích quyền hiện **một lần** sau lần đăng nhập đầu tiên khi quyền còn `undetermined` (cờ MMKV `notifications.primerShown`, không xoá khi đăng xuất).
 - Chưa dùng background task cho data-only push (mọi push có title/body); cách bật được ghi trong `docs/NOTIFICATIONS.md`.
 - Query key gốc dùng chung ở `core/query/keys.ts` (`QUERY_ROOTS`) để push invalidate đúng cache của feature.
+
+## D17. Đăng nhập bằng PIN
+
+- `POST /auth/pin-login {role, pin}`; repository của feature `auth` gọi `session.signIn` khi thành công → session store đổi sang `signedIn` và guard `Stack.Protected` tự rời màn đăng nhập (không `router.replace` tay).
+- HTTP 429 → `AppError.kind = 'rateLimited'`, kèm `retryAfterSeconds` lấy từ body hoặc header `Retry-After`. Màn PIN khoá bàn phím và đếm ngược; thiếu gợi ý thì khoá 30 giây (`DEFAULT_LOCK_SECONDS`).
+- Độ dài PIN là quy tắc domain (`PIN_LENGTH` trong `features/auth/domain`); độ trễ gửi 160 ms (thiết kế) vẫn ở `CONSTANTS.PIN_SUBMIT_DELAY_MS`.
+- Nền đăng nhập dùng `backgroundImage: radial-gradient(...)` có sẵn trong RN 0.88, không thêm thư viện gradient.
+- Đăng xuất: gọi `POST /auth/logout` trước (khi token còn hiệu lực, lỗi mạng không chặn), rồi `session.signOut`.
+
+## D18. Mẫu dùng chung cho màn quản trị
+
+- Xoá có Hoàn tác 10 giây (G7): `useUndoableDelete` (`src/shared/hooks`) ẩn item ngay ở UI (danh sách lọc bỏ `pendingIds`), chỉ gọi `DELETE` khi hết thời gian. Không động vào cache của TanStack Query, nên dùng được cho cả query thường và infinite query. Rời màn khi còn item chờ xoá thì xoá luôn chứ không bỏ.
+- Form M5: route `presentation: 'formSheet'` + `FormSheet` (`src/shared/components`) + react-hook-form + zod. Lỗi `fieldErrors` từ backend hiện dưới đúng field.
+
+## D19. CI, typed routes, generator
+
+- Typed routes chỉ được Expo sinh khi chạy `expo start` → `scripts/gen-route-types.mjs` (`npm run typegen`) chạy server ở cổng 8099, đợi có `.expo/types/router.d.ts` rồi dừng cả cây tiến trình. CI chạy lệnh này trước `tsc`.
+- GitHub Actions: `ci.yml` (PR + `main`: typegen → typecheck → lint → test có coverage) và `eas.yml` (chạy tay: build theo profile hoặc OTA theo channel, cần secret `EXPO_TOKEN`).
+- `npm run gen:feature` là script Node thuần (không dùng plop) để không thêm dependency. Script sinh feature chạy được ngay kèm test và tự nối vào container, `QUERY_ROOTS`, i18n. `npm run rename` sửa text ở `app.config.ts`, package, locale, ví dụ deep link và `eas.json` / `.env*`.
+- Jest mock `@sentry/react-native`: SDK thật tạo `setInterval` ngay khi import nên worker Jest không thoát được.

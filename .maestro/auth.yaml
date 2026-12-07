@@ -1,0 +1,58 @@
+# A1 → A2: wrong PIN shows an error, the right one lands on each role's home screen.
+appId: ${APP_ID || 'com.anhbeo.servo.dev'}
+name: Sign in with role + PIN
+tags: [auth, smoke]
+---
+- launchApp:
+    clearState: true
+    permissions:
+      notifications: allow
+- extendedWaitUntil:
+    visible:
+      id: role-select
+    timeout: 20000
+- tapOn:
+    id: role-waiter
+- tapOn:
+    id: pin-key-9
+- tapOn:
+    id: pin-key-9
+- tapOn:
+    id: pin-key-9
+- tapOn:
+    id: pin-key-9
+- assertVisible: 'Mã PIN không đúng'
+- tapOn:
+    id: pin-other-role
+- assertVisible:
+    id: role-select
+
+- runFlow:
+    file: subflows/sign-in.yaml
+    env:
+      ROLE: waiter
+      PIN: '1234'
+- extendedWaitUntil:
+    visible:
+      id: tab-tables
+    timeout: 10000
+
+- runFlow:
+    file: subflows/sign-in.yaml
+    env:
+      ROLE: chef
+      PIN: '2345'
+- extendedWaitUntil:
+    visible:
+      id: tab-queue
+    timeout: 10000
+
+- runFlow:
+    file: subflows/sign-in.yaml
+    env:
+      ROLE: manager
+      PIN: '3456'
+- extendedWaitUntil:
+    visible:
+      id: tab-dashboard
+    timeout: 10000

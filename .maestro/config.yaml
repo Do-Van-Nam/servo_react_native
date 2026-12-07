@@ -1,0 +1,8 @@
+# Maestro workspace. Run against a dev client with the mock API:
+#   npm run e2e                      # all flows
+#   maestro test .maestro/auth.yaml  # one flow
+# The app id defaults to the development build; override with -e APP_ID=com.anhbeo.servo.staging.
+flows:
+  - '*.yaml'
+executionOrder:
+  continueOnFailure: false

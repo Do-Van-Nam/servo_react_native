@@ -1,0 +1,24 @@
+# Signs in from a fresh launch. Params: ROLE (waiter | chef | manager), PIN.
+appId: ${APP_ID || 'com.anhbeo.servo.dev'}
+---
+- launchApp:
+    clearState: true
+    permissions:
+      notifications: allow
+- extendedWaitUntil:
+    visible:
+      id: role-select
+    timeout: 20000
+- tapOn:
+    id: role-${ROLE}
+- assertVisible:
+    id: pin-screen
+# Maestro evaluates ${...} as JavaScript, so the PIN can be split in place.
+- tapOn:
+    id: pin-key-${PIN.charAt(0)}
+- tapOn:
+    id: pin-key-${PIN.charAt(1)}
+- tapOn:
+    id: pin-key-${PIN.charAt(2)}
+- tapOn:
+    id: pin-key-${PIN.charAt(3)}
