@@ -1,26 +1,27 @@
-import { Link } from 'expo-router';
-import { View } from 'react-native';
-import { StyleSheet } from 'react-native-unistyles';
+import { Redirect } from 'expo-router';
+import { useEffect, useMemo } from 'react';
 
-import { Text } from '@/design-system';
+import { useSessionStatus, useSessionUser } from '@/core/auth';
+import { PATHS, pendingRedirect, resolvePostSignIn, showNoAccess, toHref } from '@/core/navigation';
 
+/**
+ * `/` decides where a user lands: the login flow, or (once signed in) the deep link remembered
+ * while signed out — if their role may open it — else the role's home.
+ */
 export default function Index() {
-  return (
-    <View style={styles.root}>
-      <Text variant="display">Servo</Text>
-      <Link href="/_dev/design-system">
-        <Text tone="link">Design system</Text>
-      </Link>
-    </View>
+  const status = useSessionStatus();
+  const user = useSessionUser();
+  const target = useMemo(
+    () => (user ? resolvePostSignIn(user.role, pendingRedirect.peek()) : null),
+    [user],
   );
-}
 
-const styles = StyleSheet.create((theme) => ({
-  root: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: theme.space[12],
-    backgroundColor: theme.colors.bg.app,
-  },
-}));
+  useEffect(() => {
+    if (!target) return;
+    pendingRedirect.clear();
+    if (target.denied) showNoAccess();
+  }, [target]);
+
+  if (status === 'restoring') return null;
+  return <Redirect href={toHref(target?.path ?? PATHS.login)} />;
+}

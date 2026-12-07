@@ -36,6 +36,7 @@ Mỗi mục: **Quyết định** · Lý do · Hệ quả / cách đảo ngược
 ## D7. Styling: react-native-unistyles v3
 
 - Unistyles 3.9 tương thích SDK 58 (RN 0.88, New Architecture, Nitro Modules) → dùng đúng như tech stack, không cần ThemeProvider tự viết.
+- Tích hợp qua `withUnistylesConfig` trong `metro.config.js` (Babel plugin `react-native-unistyles/plugin` đã deprecated từ 3.9). Jest dùng `react-native-unistyles/mocks`, không cần plugin.
 - Token tách 2 tầng: `design-system/tokens` (primitive: palette, typography, spacing, radius, shadow, motion, size, zIndex) và `design-system/theme` (semantic colors cho dark / light). Component chỉ dùng `theme.colors.*` (semantic) và các token — không hex, không số "ma".
 - Theme dark là mặc định (thiết kế chỉ có dark); light suy ra theo cùng hệ màu. Người dùng chọn Hệ thống / Tối / Sáng, lưu MMKV, áp dụng qua `UnistylesRuntime` (không re-render toàn cây).
 - `StyleSheet` của `react-native` bị chặn bằng lint (`no-restricted-imports`) để mọi style đi qua Unistyles.
@@ -70,3 +71,14 @@ Mỗi mục: **Quyết định** · Lý do · Hệ quả / cách đảo ngược
 
 - `EXPO_PUBLIC_USE_MOCK_API=true` (profile development) bật MSW (`msw/native`) qua `require` lười trong `src/bootstrap` → bản production (`false`) không thực thi mock. Mock DB seed từ dữ liệu prototype; PIN demo: 1234 (phục vụ), 2345 (bếp), 3456 (quản lý).
 - Jest transform thêm `standard-navigation`, `@sentry/*` và file `.mjs` của MSW (đều phát hành ESM).
+
+## D14. Điều hướng, guard và deep link
+
+- Cây route: `/` (index quyết định nơi đến) · `(auth)` (login, pin) · `(main)` gồm segment thật `waiter/`, `chef/`, `manager/` (mỗi cái là Tabs từ `expo-router/js-tabs`) + modal `account` (formSheet), `notifications/*`. Form quản lý là route `…/form?id=` với `presentation: 'formSheet'` để deep link được.
+- Guard bằng `Stack.Protected` hai tầng: root (đã / chưa đăng nhập) và `(main)` (đúng role). Bị chặn → `redirectTo="/"` → `index` đưa về màn chính của role. Không tự viết redirect trong từng màn.
+- Deep link đi qua `src/app/+native-intent.tsx` → `normalizeIncomingPath` (scheme theo môi trường + universal link, bỏ qua host lạ) → `resolveIncomingPath`: chưa có phiên → lưu `pendingRedirect` (MMKV, xoá khi đăng xuất); sai role → màn chính + toast "Không có quyền". Sau đăng nhập `index` đọc `pendingRedirect` (`resolvePostSignIn`).
+- Điều hướng ngoài component (notification handler…) dùng `navigation.open` / `navigation.navigate` trong `core/navigation`: lệnh gọi trước khi navigator mount được xếp hàng và chạy khi sẵn sàng.
+- Tab bar tuỳ biến `RoleTabBar` (shared): TabBar dưới cho điện thoại, Sidebar 216px (`tabBarPosition: 'left'`) cho tablet ≥ 768dp. Nhãn từ `options.title`, badge từ `tabBarBadge`.
+- Nút back Android giữ mặc định: trong tab có stack lồng (bill → receipt, form) thì pop; ở tab khác tab đầu → về tab đầu (`backBehavior: 'firstRoute'`); ở tab đầu → thoát app.
+- Màn của các feature tạm là `PlaceholderScreen` cho tới Phase 6 (thay dần theo từng feature, xoá component khi xong).
+- Test điều hướng dùng `renderRouter` trên cây `src/app` thật; stub `expo-router/build/testing-library/mocks` vì mock Reanimated chính thức không chạy (D8).

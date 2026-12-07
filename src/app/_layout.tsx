@@ -8,6 +8,7 @@ import { useSessionStatus, useSessionUser } from '@/core/auth';
 import { createContainer } from '@/core/di/container';
 import { createInfrastructure } from '@/core/di/infrastructure';
 import { errorReporter } from '@/core/error';
+import { canAccess, pendingRedirect, useNavigationReady } from '@/core/navigation';
 import { AppProviders } from '@/shared';
 
 void SplashScreen.preventAutoHideAsync();
@@ -19,7 +20,15 @@ export default function RootLayout() {
   const [container] = useState(() => createContainer(createInfrastructure()));
 
   useEffect(() => {
-    void container.infra.session.restore().finally(() => void SplashScreen.hideAsync());
+    void container.infra.session
+      .restore()
+      .then((user) => {
+        // A cold-start deep link the restored role may open is already being routed to; forget it.
+        // One it may not open is left for `/` to explain (the role guard redirects there).
+        const pending = pendingRedirect.peek();
+        if (user && pending && canAccess(pending, user.role)) pendingRedirect.clear();
+      })
+      .finally(() => void SplashScreen.hideAsync());
   }, [container]);
 
   return (
@@ -34,21 +43,30 @@ function RootNavigator() {
   const status = useSessionStatus();
   const user = useSessionUser();
   useScreenTracking(analytics);
+  useNavigationReady();
 
   useEffect(() => {
     errorReporter.setUser(user);
     analytics.identify(user?.id ?? null, user ? { role: user.role } : undefined);
   }, [user]);
 
-  // Keep the splash up until the stored session has been read.
-  if (status === 'restoring') return null;
-
+  const signedIn = status === 'signedIn';
   return (
     <Stack
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: theme.colors.bg.app },
       }}
-    />
+    >
+      <Stack.Screen name="index" />
+      <Stack.Protected guard={!signedIn} redirectTo="/">
+        <Stack.Screen name="(auth)" />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn} redirectTo="/login">
+        <Stack.Screen name="(main)" />
+      </Stack.Protected>
+      <Stack.Screen name="_dev/design-system" />
+      <Stack.Screen name="+not-found" />
+    </Stack>
   );
 }

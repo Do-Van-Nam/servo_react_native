@@ -31,6 +31,9 @@ export const en: Translations = {
     added: 'Item added',
     savedChanges: 'Changes saved',
     noAccess: 'You do not have access to this screen',
+    openAccount: 'Open account',
+    languageSwitch: 'Language',
+    mainNavigation: 'Main navigation',
     roles: {
       waiter: 'Waiter',
       chef: 'Chef',

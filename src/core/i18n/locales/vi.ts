@@ -29,6 +29,9 @@ export const vi = {
     added: 'Đã thêm mới',
     savedChanges: 'Đã lưu thay đổi',
     noAccess: 'Không có quyền truy cập màn này',
+    openAccount: 'Mở tài khoản',
+    languageSwitch: 'Ngôn ngữ',
+    mainNavigation: 'Điều hướng chính',
     roles: {
       waiter: 'Phục vụ',
       chef: 'Bếp',

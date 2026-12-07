@@ -20,7 +20,7 @@ Cả 3 vai trò phải chạy được trên **phone và tablet** (phone: bottom
 
 ## 1. Danh sách màn hình
 
-Quy ước route: Expo Router, nhóm `(auth)` / `(main)`; trong `(main)` mỗi vai trò là một nhóm được bảo vệ bằng `Stack.Protected guard={role === 'x'}`.
+Quy ước route: Expo Router, nhóm `(auth)` / `(main)`; trong `(main)` mỗi vai trò là một **segment thật** (`waiter/`, `chef/`, `manager/` — để URL deep link là `/waiter/tables`) được bảo vệ bằng `Stack.Protected guard={role === 'x'}`.
 
 ### 1.1 Auth
 
@@ -29,7 +29,7 @@ Quy ước route: Expo Router, nhóm `(auth)` / `(main)`; trong `(main)` mỗi v
 | A1  | Chọn vai trò | `/(auth)/login` → `/login`                     | `auth`  | Danh sách role (tĩnh: tag, màu, tên, mô tả) | default, pressed card                                                                                         | Chọn role → A2; đổi VI/EN                                            |
 | A2  | Nhập PIN     | `/(auth)/login/pin?role=waiter` → `/login/pin` | `auth`  | role đang chọn                              | 0–4 chấm, **đang xác thực** (\*), **PIN sai** (\*: rung + chấm đỏ + text lỗi), **bị khoá tạm** (\*), lỗi mạng | Bấm phím, ⌫, đủ 4 số → `POST /auth/pin-login`; "← Chọn vai trò khác" |
 
-### 1.2 Waiter (`/(main)/(waiter)/…`, Tabs)
+### 1.2 Waiter (`src/app/(main)/waiter/…`, Tabs)
 
 | #   | Màn                    | Route                                                                      | Feature    | Dữ liệu                                                             | State UI                                                                                                                                      | Hành động                                                                                                                              |
 | --- | ---------------------- | -------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
@@ -40,7 +40,7 @@ Quy ước route: Expo Router, nhóm `(auth)` / `(main)`; trong `(main)` mỗi v
 | W4  | Hóa đơn / Thanh toán   | `/waiter/bill?tableId=…` (tab "Hóa đơn")                                   | `billing`  | bàn không trống, dòng hóa đơn của bàn, subtotal / VAT 8% / tổng     | loading, empty (không có bàn cần thanh toán), error; nút xác nhận disabled khi chưa chọn phương thức / **đang gửi**                           | Chọn bàn (chip), chọn phương thức, "Xác nhận thu {tổng}" → `POST /payments` → bàn free, xoá đơn của bàn → W5                           |
 | W5  | Biên nhận              | `/waiter/bill/receipt/[paymentId]` (stack trong tab Hóa đơn, có back → W4) | `billing`  | receipt {invoiceNo, method, total, tableName}                       | loading, error                                                                                                                                | In hóa đơn (toast), Gửi qua Zalo/email (toast), Về sơ đồ bàn → W1                                                                      |
 
-### 1.3 Chef (`/(main)/(chef)/…`, Tabs)
+### 1.3 Chef (`src/app/(main)/chef/…`, Tabs)
 
 | #   | Màn          | Route                                           | Feature   | Dữ liệu                                              | State UI                                                                                                                                                                           | Hành động                                                                                    |
 | --- | ------------ | ----------------------------------------------- | --------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
@@ -49,7 +49,7 @@ Quy ước route: Expo Router, nhóm `(auth)` / `(main)`; trong `(main)` mỗi v
 
 (\*) Prototype cho tab "Đã xong" của bếp dùng lại view "Trạng thái đơn" của waiter. Giả định: C2 hiển thị danh sách đơn **ready** (chưa được mang ra) dùng chung component `OrderCard`.
 
-### 1.4 Manager (`/(main)/(manager)/…`, Tabs)
+### 1.4 Manager (`src/app/(main)/manager/…`, Tabs)
 
 | #   | Màn                              | Route                                                                                                                                            | Feature                     | Dữ liệu                                                                                                                                     | State UI                                                                                             | Hành động                                                                              |
 | --- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
