@@ -380,7 +380,7 @@ Feature `orders` gộp gọi món + giỏ (W2, W2a), trạng thái đơn của p
 | tables        | W1, M4, M5 (bàn)    | ✅     | ✅   | ✅           | ✅   |
 | menu          | M3, M5 (món)        | ✅     | ✅   | ✅           | ✅   |
 | orders        | W2, W2a, W3, C1, C2 | ☐      | ☐    | ☐            | ☐    |
-| billing       | W4, W5              | ☐      | ☐    | ☐            | ☐    |
+| billing       | W4, W5              | ✅     | ✅   | ✅           | ✅   |
 | staff         | M2, M5 (nhân sự)    | ✅     | ✅   | ✅           | ✅   |
 | dashboard     | M1                  | ✅     | ✅   | ✅           | ✅   |
 | notifications | X2, X3              | ✅     | ✅   | ✅           | ✅   |

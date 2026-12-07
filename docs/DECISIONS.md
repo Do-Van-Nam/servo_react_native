@@ -128,3 +128,11 @@ Mỗi mục: **Quyết định** · Lý do · Hệ quả / cách đảo ngược
 - **Đăng xuất**: `useSignOut()` (`@/features/auth`) chỉ gọi use case và chặn bấm lặp. Xoá cache query, gỡ push token và xoá dữ liệu theo user là việc của các listener `session.onSignOut` đăng ký trong `createInfrastructure`.
 - **Sheet tài khoản**: khi mở màn khác (Cài đặt thông báo, Design system) thì `router.back()` đóng sheet trước, rồi mới `navigation.navigate`, để màn mới không bị đẩy chồng lên sheet.
 - **Dashboard**: biểu đồ luôn đủ các giờ 11h–18h (giờ không có doanh thu = 0), top 4 món; lỗi summary hiện toàn màn (có thử lại), lỗi biểu đồ chỉ hiện trong panel, lỗi top món thì ẩn phần đó.
+
+## D21. Thanh toán (W4, W5)
+
+- **Tổng tiền tính ở máy**: subtotal, VAT và tổng tính từ các dòng hoá đơn và `vatRate` do backend trả (VAT làm tròn tới đồng), khớp với mock. Khi backend thật có giảm giá hay phí phục vụ thì dùng tổng của backend.
+- **Cache hoá đơn** nằm dưới `QUERY_ROOTS.tables` (`[tables, 'bill', tableId]`), nên mọi sự kiện về bàn hay đơn đều làm mới hoá đơn đang mở mà không cần nối thêm. Biên nhận: `[payments, 'receipt', id]`.
+- **Bàn được chọn khi mở W4**: bàn trong `?tableId=` nếu còn cần thanh toán; nếu không thì bàn đầu tiên đang chờ thanh toán; nếu không nữa thì bàn đầu tiên đang phục vụ. Mở W4 cho bàn đang phục vụ thì gửi `request-bill` một lần cho mỗi bàn (G4, lỗi không chặn màn).
+- **Nút xác nhận** bị khoá, kèm nhãn "Chọn phương thức thanh toán", cho tới khi chọn phương thức; cũng khoá khi hoá đơn rỗng hoặc đang gửi. Cách này thay cho toast báo "chưa chọn phương thức" trong prototype.
+- **Sau khi thanh toán**: làm mới tables, orders, kitchen, payments, dashboard; đặt sẵn biên nhận vào cache rồi chuyển sang W5. In hoá đơn và gửi Zalo / email gọi endpoint rồi hiện toast (G13).
