@@ -9,6 +9,8 @@ export const size = {
   tileLg: 52,
   tileXl: 64,
   dishImage: 56,
+  /** Dish photo on the manager menu card. */
+  dishImageLg: 60,
   addButton: 48,
   stepper: 42,
   pinKey: 64,
