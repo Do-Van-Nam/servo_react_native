@@ -131,6 +131,27 @@ describe('createAxiosHttpClient', () => {
     });
   });
 
+  it('maps 429 to rateLimited with the retry hint from the body or the header', async () => {
+    server.use(
+      http.post(`${BASE}/body`, () =>
+        HttpResponse.json({ code: 'PIN_LOCKED', retryAfterSeconds: 12 }, { status: 429 }),
+      ),
+      http.post(
+        `${BASE}/header`,
+        () => new HttpResponse(null, { status: 429, headers: { 'Retry-After': '7' } }),
+      ),
+    );
+    const { client } = setup();
+    expect(await client.post('/body', {}, { schema: Item })).toMatchObject({
+      ok: false,
+      error: { kind: 'rateLimited', code: 'PIN_LOCKED', retryAfterSeconds: 12 },
+    });
+    expect(await client.post('/header', {}, { schema: Item })).toMatchObject({
+      ok: false,
+      error: { kind: 'rateLimited', retryAfterSeconds: 7 },
+    });
+  });
+
   it('maps a dropped connection to a network error', async () => {
     server.use(http.get(`${BASE}/down`, () => HttpResponse.error()));
     const { client } = setup();

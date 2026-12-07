@@ -25,6 +25,8 @@ export const typography = {
     letterSpacing: ls(13, 0.06),
     textTransform: 'uppercase',
   },
+  /** Secondary lines under a title (role card description, list subtitles). */
+  footnote: { fontSize: 13, lineHeight: 17, fontWeight: '400' },
   caption: { fontSize: 12, lineHeight: 16, fontWeight: '400' },
   micro: { fontSize: 11, lineHeight: 14, fontWeight: '400' },
   nano: { fontSize: 10, lineHeight: 13, fontWeight: '600' },

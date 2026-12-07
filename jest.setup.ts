@@ -22,3 +22,12 @@ jest.mock('@react-native-community/netinfo', () =>
 afterEach(() => {
   useOverlayStore.setState({ toast: null, dialog: null, sheet: null });
 });
+
+// The real SDK starts a cleanup interval at import time, which keeps Jest workers alive.
+jest.mock('@sentry/react-native', () => ({
+  init: jest.fn(),
+  captureException: jest.fn(),
+  captureMessage: jest.fn(),
+  setUser: jest.fn(),
+  addBreadcrumb: jest.fn(),
+}));

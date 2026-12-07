@@ -12,7 +12,6 @@ export const CONSTANTS = {
   UNDO_WINDOW_MS: 10_000,
   /** Delay before submitting a complete PIN (design: 160ms). */
   PIN_SUBMIT_DELAY_MS: 160,
-  PIN_LENGTH: 4,
   /** Width (dp) from which the tablet layout (sidebar) is used. */
   TABLET_MIN_WIDTH: 768,
   /** Persisted query cache max age. */

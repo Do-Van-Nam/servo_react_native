@@ -8,6 +8,7 @@ interface ApiErrorBody {
   code?: string;
   message?: string;
   fieldErrors?: Record<string, string>;
+  retryAfterSeconds?: number;
 }
 
 const readBody = (data: unknown): ApiErrorBody => {
@@ -20,7 +21,16 @@ const readBody = (data: unknown): ApiErrorBody => {
       typeof d.fieldErrors === 'object' && d.fieldErrors !== null
         ? (d.fieldErrors as Record<string, string>)
         : undefined,
+    retryAfterSeconds:
+      typeof d.retryAfterSeconds === 'number' && d.retryAfterSeconds >= 0
+        ? d.retryAfterSeconds
+        : undefined,
   };
+};
+
+const retryAfterHeader = (value: unknown): number | undefined => {
+  const seconds = typeof value === 'string' ? Number(value) : NaN;
+  return Number.isFinite(seconds) && seconds >= 0 ? seconds : undefined;
 };
 
 export const statusToKind = (status: number): AppError['kind'] => {
@@ -30,6 +40,7 @@ export const statusToKind = (status: number): AppError['kind'] => {
   if (status === 404) return 'notFound';
   if (status === 408) return 'timeout';
   if (status === 409) return 'conflict';
+  if (status === 429) return 'rateLimited';
   if (status >= 500) return 'server';
   return 'unknown';
 };
@@ -53,12 +64,16 @@ export const toAppError = (error: unknown): AppError => {
     if (!error.response) {
       return appError('network', error.message || 'Network error', { cause: error });
     }
-    const { status, data } = error.response;
+    const { status, data, headers } = error.response;
     const body = readBody(data);
+    const retryAfterSeconds =
+      body.retryAfterSeconds ??
+      retryAfterHeader((headers as Record<string, unknown>)['retry-after']);
     return appError(statusToKind(status), body.message ?? error.message, {
       status,
       code: body.code,
       fieldErrors: body.fieldErrors,
+      ...(retryAfterSeconds !== undefined && { retryAfterSeconds }),
     });
   }
   if (error instanceof Error) return appError('unknown', error.message, { cause: error });

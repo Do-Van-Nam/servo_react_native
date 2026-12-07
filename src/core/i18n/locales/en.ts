@@ -87,6 +87,7 @@ export const en: Translations = {
     notFound: 'Data not found.',
     validation: 'Some fields are invalid. Please check them.',
     conflict: 'The data changed elsewhere. Reload and try again.',
+    rateLimited: 'Too many attempts. Please try again in a moment.',
     server: 'The server is having trouble. Please try again later.',
     unknown: 'An unexpected error occurred. Please try again.',
     boundary: 'This screen failed to render.',

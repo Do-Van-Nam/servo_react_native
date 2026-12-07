@@ -11,6 +11,7 @@ export type AppErrorKind =
   | 'notFound'
   | 'validation'
   | 'conflict'
+  | 'rateLimited'
   | 'server'
   | 'unknown';
 
@@ -23,6 +24,8 @@ export interface AppError {
   readonly code?: string;
   /** Field-level errors (validation) keyed by field name. */
   readonly fieldErrors?: Readonly<Record<string, string>>;
+  /** Seconds to wait before retrying (`rateLimited`: body `retryAfterSeconds` or `Retry-After`). */
+  readonly retryAfterSeconds?: number;
   readonly cause?: unknown;
 }
 

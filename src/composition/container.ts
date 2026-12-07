@@ -1,4 +1,5 @@
 import type { Infrastructure } from '@/core/di';
+import { createAuthModule } from '@/features/auth/di';
 import { createNotificationsModule } from '@/features/notifications/di';
 
 /**
@@ -8,6 +9,7 @@ import { createNotificationsModule } from '@/features/notifications/di';
  */
 export const createContainer = (infra: Infrastructure) => ({
   infra,
+  auth: createAuthModule(infra),
   notifications: createNotificationsModule(infra),
 });
 

@@ -85,6 +85,7 @@ export const vi = {
     notFound: 'Không tìm thấy dữ liệu.',
     validation: 'Dữ liệu chưa hợp lệ. Kiểm tra lại các trường.',
     conflict: 'Dữ liệu đã thay đổi ở nơi khác. Tải lại rồi thử lại.',
+    rateLimited: 'Thao tác quá nhiều lần. Vui lòng thử lại sau ít phút.',
     server: 'Máy chủ đang gặp sự cố. Vui lòng thử lại sau.',
     unknown: 'Có lỗi không xác định. Vui lòng thử lại.',
     boundary: 'Màn hình gặp lỗi khi hiển thị.',

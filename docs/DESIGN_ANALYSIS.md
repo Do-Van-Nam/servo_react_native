@@ -369,7 +369,7 @@ Feature `orders` gộp gọi món + giỏ (W2, W2a), trạng thái đơn của p
 
 | Feature       | Màn                 | Domain | Data | Presentation | Test |
 | ------------- | ------------------- | ------ | ---- | ------------ | ---- |
-| auth          | A1, A2              | ☐      | ☐    | ☐            | ☐    |
+| auth          | A1, A2              | ✅     | ✅   | ✅           | ✅   |
 | tables        | W1, M4, M5 (bàn)    | ☐      | ☐    | ☐            | ☐    |
 | menu          | M3, M5 (món)        | ☐      | ☐    | ☐            | ☐    |
 | orders        | W2, W2a, W3, C1, C2 | ☐      | ☐    | ☐            | ☐    |
