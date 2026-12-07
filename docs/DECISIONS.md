@@ -48,3 +48,25 @@ Mỗi mục: **Quyết định** · Lý do · Hệ quả / cách đảo ngược
 ## D9. Overlay toàn cục
 
 - Toast / Dialog / Sheet dùng một Zustand store trong design-system và API mệnh lệnh `toast.show()`, `await dialog.confirm()`, `sheet.open()` gọi được từ bất kỳ đâu (kể cả notification handler). Host (`ToastHost`, `DialogHost`, `SheetHost`) mount một lần ở root layout.
+
+## D10. Network & phiên đăng nhập
+
+- `HttpClient` là interface trong `core/network`; triển khai bằng Axios (`createAxiosHttpClient`). Mọi request bắt buộc có `schema` zod — response sai hợp đồng thành `AppError { code: 'INVALID_RESPONSE' }`, không bao giờ throw: trả `Result<T, AppError>`.
+- 401 → một promise refresh dùng chung (hàng đợi), replay request đúng một lần; refresh thất bại → `session.signOut('expired')` gọi một lần. Retry backoff chỉ cho lỗi retryable với method idempotent (GET/PUT/DELETE).
+- Token nằm trong SecureStore (`AFTER_FIRST_UNLOCK`), có cache bộ nhớ. Sign-out xoá token + các key MMKV gắn với user (`USER_SCOPED_KEYS`) và gọi listener `onSignOut` (feature tự đăng ký: xoá giỏ, huỷ push token, xoá query cache) — core không biết về feature.
+
+## D11. Dependency injection
+
+- `createInfrastructure()` dựng hạ tầng một lần (env, logger, storage, session, http, queryClient, analytics, errorReporter). `createContainer(infra)` gọi factory `features/*/di.ts` để tạo repository + use case. React lấy qua `useUseCases()` / `useInfra()`.
+- `core/di/index.ts` chỉ export phần React (context, type) để presentation không kéo theo mọi feature module (tránh require cycle). Root layout và `src/test` import `container.ts` / `infrastructure.ts` trực tiếp.
+- Test dựng container thật với storage bộ nhớ + MSW (`msw/node`, cùng handler như mock trong app) — không mock repository bằng tay.
+
+## D12. "Realtime" bằng polling + push
+
+- Prototype không có giao thức realtime và chưa có backend thật → danh sách sống (phiếu bếp, trạng thái order, bàn) dùng `refetchInterval` 10s **chỉ khi màn hình đang focus** (`useLiveRefetchInterval`), cộng với refetch khi app quay lại foreground / có mạng lại, và invalidate query tương ứng khi nhận push.
+- Khi backend có WebSocket/SSE: thêm một adapter trong `core/realtime` gọi `queryClient.invalidateQueries` / `setQueryData` — màn hình không phải sửa.
+
+## D13. Mock API trong bundle dev
+
+- `EXPO_PUBLIC_USE_MOCK_API=true` (profile development) bật MSW (`msw/native`) qua `require` lười trong `src/bootstrap` → bản production (`false`) không thực thi mock. Mock DB seed từ dữ liệu prototype; PIN demo: 1234 (phục vụ), 2345 (bếp), 3456 (quản lý).
+- Jest transform thêm `standard-navigation`, `@sentry/*` và file `.mjs` của MSW (đều phát hành ESM).

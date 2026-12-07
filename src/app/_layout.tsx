@@ -1,38 +1,54 @@
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { useEffect, useState } from 'react';
+import { useUnistyles } from 'react-native-unistyles';
 
-import { I18nextProvider, i18n } from '@/core/i18n';
-import { DialogHost, SheetHost, ToastHost } from '@/design-system';
+import { analytics, useScreenTracking } from '@/core/analytics';
+import { useSessionStatus, useSessionUser } from '@/core/auth';
+import { createContainer } from '@/core/di/container';
+import { createInfrastructure } from '@/core/di/infrastructure';
+import { errorReporter } from '@/core/error';
+import { AppProviders } from '@/shared';
 
 void SplashScreen.preventAutoHideAsync();
 
+export { RouteErrorBoundary as ErrorBoundary } from '@/core/error';
+
 export default function RootLayout() {
-  const { theme } = useUnistyles();
+  // Built once per app process; tests build their own through src/test.
+  const [container] = useState(() => createContainer(createInfrastructure()));
+
   useEffect(() => {
-    void SplashScreen.hideAsync();
-  }, []);
+    void container.infra.session.restore().finally(() => void SplashScreen.hideAsync());
+  }, [container]);
+
   return (
-    <GestureHandlerRootView style={styles.root}>
-      <I18nextProvider i18n={i18n}>
-        <StatusBar style={theme.colors.statusBar} />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: theme.colors.bg.app },
-          }}
-        />
-        <ToastHost />
-        <DialogHost />
-        <SheetHost />
-      </I18nextProvider>
-    </GestureHandlerRootView>
+    <AppProviders container={container}>
+      <RootNavigator />
+    </AppProviders>
   );
 }
 
-const styles = StyleSheet.create((theme) => ({
-  root: { flex: 1, backgroundColor: theme.colors.bg.app },
-}));
+function RootNavigator() {
+  const { theme } = useUnistyles();
+  const status = useSessionStatus();
+  const user = useSessionUser();
+  useScreenTracking(analytics);
+
+  useEffect(() => {
+    errorReporter.setUser(user);
+    analytics.identify(user?.id ?? null, user ? { role: user.role } : undefined);
+  }, [user]);
+
+  // Keep the splash up until the stored session has been read.
+  if (status === 'restoring') return null;
+
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: theme.colors.bg.app },
+      }}
+    />
+  );
+}

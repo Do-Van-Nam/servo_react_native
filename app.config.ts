@@ -140,6 +140,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   extra: {
     APP_ENV,
+    // Set FORCE_UPDATE=true when publishing an OTA update that clients must apply immediately.
+    forceUpdate: process.env.FORCE_UPDATE === 'true',
     eas: BRAND.easProjectId ? { projectId: BRAND.easProjectId } : undefined,
     router: {},
   },
