@@ -1,0 +1,36 @@
+# W4 → W5: pay the table that is waiting for its bill (mock: B03), then print and go back.
+appId: ${APP_ID || 'com.anhbeo.servo.dev'}
+name: Waiter takes a payment
+tags: [waiter, billing, smoke]
+---
+- runFlow:
+    file: subflows/sign-in.yaml
+    env:
+      ROLE: waiter
+      PIN: '1234'
+- tapOn:
+    id: tab-bill
+- extendedWaitUntil:
+    visible:
+      id: bill-card
+    timeout: 10000
+- tapOn:
+    id: bill-table-t3
+- tapOn:
+    id: pay-method-transfer
+- tapOn:
+    id: bill-confirm
+- extendedWaitUntil:
+    visible:
+      id: receipt-screen
+    timeout: 10000
+- assertVisible:
+    id: receipt-total
+- tapOn:
+    id: receipt-print
+- assertVisible:
+    id: toast
+- tapOn:
+    id: receipt-back-to-tables
+- assertVisible:
+    id: floor-map
