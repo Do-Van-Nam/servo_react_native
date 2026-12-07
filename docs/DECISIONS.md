@@ -145,3 +145,10 @@ Mỗi mục: **Quyết định** · Lý do · Hệ quả / cách đảo ngược
 - **Giỏ order**: mỗi bàn một giỏ, lưu MMKV ở `orders.cart` kèm `lastTableId` (G5). Đăng xuất thì xoá cả bản trong bộ nhớ (listener `session.onSignOut` đăng ký trong `di.ts` của feature). Ghi chú lưu dạng mã `NoteCode` và dịch ở client (G15).
 - **Trễ**: badge "TRỄ" chỉ hiện cho đơn chờ hoặc đang nấu đã chờ ≥ ngưỡng (`GET /settings/kitchen`, mặc định 15 phút). Đơn đã xong mà quá ngưỡng chỉ tô đỏ thời gian. Thời gian chờ tính lại mỗi 60 giây (G10).
 - **Highlight từ push / deep link** (`?highlight=`): thẻ đơn có viền `brand.light`; trên phone, C1 tự chuyển sang cột chứa đơn đó.
+
+## D23. Kiểm tra native và các giới hạn đã biết
+
+- **`expo prebuild`** đã kiểm tra trên Windows: Android sinh đúng (`com.anhbeo.servo`, scheme `servo` + `https` với `autoVerify`, `POST_NOTIFICATIONS`, icon thông báo, plugin Sentry). `expo config --type prebuild` cho cả 3 môi trường ra đúng tên app, bundle id, scheme và OTA.
+- **iOS** không prebuild được trên Windows (Expo bỏ qua): kiểm tra trên macOS / Linux, hoặc bằng `eas build`.
+- **Không chạy prebuild trong git worktree có `node_modules` là junction / symlink**: bước đổi tên package Android của `@expo/config-plugins` ghép pattern glob bằng `path.join` (có `\` trên Windows), nên quét cả cây thư mục và đi theo junction, chạy mãi không xong. Chạy trong checkout thường thì mất khoảng 1,5 phút.
+- **Jest** đôi khi in cảnh báo "A worker process has failed to exit gracefully" khi chạy nhiều worker. Chạy từng suite riêng với `--detectOpenHandles` (cả 40 suite) không thấy handle nào. Cảnh báo chỉ do worker bị dừng cưỡng bức lúc teardown khi máy đang tải nặng, không làm test sai.

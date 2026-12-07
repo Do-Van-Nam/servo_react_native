@@ -118,3 +118,13 @@ npm run update:prod      # channel production
 - Mở một màn cần đăng nhập khi chưa đăng nhập: app nhớ đường dẫn, sau khi đăng nhập thì mở đúng màn đó nếu vai trò được phép, nếu không thì về màn chính và báo "Không có quyền truy cập".
 
 Thử nhanh: `npx uri-scheme open "servo-dev://waiter/bill?tableId=t3" --ios`.
+
+## Sự cố thường gặp
+
+| Hiện tượng                                 | Cách xử lý                                                                                    |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `tsc` báo lỗi kiểu ở `href` / route mới    | `npm run typegen` để sinh lại typed routes                                                    |
+| `expo prebuild` treo trên Windows          | Chạy trong checkout thường, không chạy trong git worktree có `node_modules` là junction (D23) |
+| Cần thư mục `ios/`                         | Prebuild iOS chỉ chạy trên macOS / Linux, hoặc dùng `npm run build:dev` (EAS)                 |
+| Jest in "worker failed to exit gracefully" | Không ảnh hưởng kết quả; chạy `npx jest --maxWorkers=2` nếu máy yếu (D23)                     |
+| Push không nhận được trên emulator         | Dùng máy thật hoặc emulator có Google Play; xem `docs/NOTIFICATIONS.md`                       |
