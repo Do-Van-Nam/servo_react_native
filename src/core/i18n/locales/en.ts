@@ -202,6 +202,13 @@ export const en: Translations = {
     served: 'Served to table',
     servedSub: '{{number}} completed',
     empty: 'No orders',
+    emptyMessage: 'Tickets sent to the kitchen show up here.',
+    outOfStock: 'Sold out',
+    outOfStockSub: '{{name}} is unavailable',
+    inCart: '{{name}}, {{count}} in cart',
+    cartSummary: 'Order cart: {{count}} items, {{total}}',
+    dishes: 'Dishes',
+    noDishes: 'No dishes in this category yet',
   },
   kitchen: {
     title: 'Kitchen queue',
@@ -224,6 +231,7 @@ export const en: Translations = {
     completed: 'Ready · {{number}}',
     completedSub: 'Waiter for table {{name}} notified',
     empty: 'No orders',
+    filter: 'Filter tickets by status',
   },
   billing: {
     title: 'Payment table {{name}}',
