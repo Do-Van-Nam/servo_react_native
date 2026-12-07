@@ -363,18 +363,18 @@ Realtime: prototype cần "Waiter gửi → Chef thấy ngay". Template dùng **
 
 ---
 
-## 7. Tiến độ (cập nhật ở Phase 6)
+## 7. Tiến độ
 
-| Feature          | Domain | Data | Presentation | Test |
-| ---------------- | ------ | ---- | ------------ | ---- |
-| auth             | ☐      | ☐    | ☐            | ☐    |
-| tables           | ☐      | ☐    | ☐            | ☐    |
-| menu             | ☐      | ☐    | ☐            | ☐    |
-| ordering         | ☐      | ☐    | ☐            | ☐    |
-| orders           | ☐      | ☐    | ☐            | ☐    |
-| kitchen          | ☐      | ☐    | ☐            | ☐    |
-| billing          | ☐      | ☐    | ☐            | ☐    |
-| staff            | ☐      | ☐    | ☐            | ☐    |
-| dashboard        | ☐      | ☐    | ☐            | ☐    |
-| notifications    | ☐      | ☐    | ☐            | ☐    |
-| account/settings | ☐      | ☐    | ☐            | ☐    |
+Feature `orders` gộp gọi món + giỏ (W2, W2a), trạng thái đơn của phục vụ (W3) và bếp (C1, C2) vì dùng chung entity `Order` và cùng các mutation chuyển trạng thái (thay cho 3 feature ordering / orders / kitchen dự kiến ở Phase 0).
+
+| Feature       | Màn                 | Domain | Data | Presentation | Test |
+| ------------- | ------------------- | ------ | ---- | ------------ | ---- |
+| auth          | A1, A2              | ☐      | ☐    | ☐            | ☐    |
+| tables        | W1, M4, M5 (bàn)    | ☐      | ☐    | ☐            | ☐    |
+| menu          | M3, M5 (món)        | ☐      | ☐    | ☐            | ☐    |
+| orders        | W2, W2a, W3, C1, C2 | ☐      | ☐    | ☐            | ☐    |
+| billing       | W4, W5              | ☐      | ☐    | ☐            | ☐    |
+| staff         | M2, M5 (nhân sự)    | ☐      | ☐    | ☐            | ☐    |
+| dashboard     | M1                  | ☐      | ☐    | ☐            | ☐    |
+| notifications | X2, X3              | ✅     | ✅   | ✅           | ✅   |
+| account       | X1                  | ☐      | ☐    | ☐            | ☐    |

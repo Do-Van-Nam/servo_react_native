@@ -3,13 +3,13 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 import { useUnistyles } from 'react-native-unistyles';
 
+import { AppProviders, createContainer, useInfra } from '@/composition';
 import { analytics, useScreenTracking } from '@/core/analytics';
 import { useSessionStatus, useSessionUser } from '@/core/auth';
-import { createContainer } from '@/core/di/container';
-import { createInfrastructure } from '@/core/di/infrastructure';
+import { createInfrastructure } from '@/core/di';
 import { errorReporter } from '@/core/error';
 import { canAccess, pendingRedirect, useNavigationReady } from '@/core/navigation';
-import { AppProviders } from '@/shared';
+import { useNotificationLifecycle } from '@/core/notifications';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -44,6 +44,7 @@ function RootNavigator() {
   const user = useSessionUser();
   useScreenTracking(analytics);
   useNavigationReady();
+  useNotificationLifecycle(useInfra().notifications);
 
   useEffect(() => {
     errorReporter.setUser(user);

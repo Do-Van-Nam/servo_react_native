@@ -1,4 +1,5 @@
-import type { Infrastructure } from './infrastructure';
+import type { Infrastructure } from '@/core/di';
+import { createNotificationsModule } from '@/features/notifications/di';
 
 /**
  * Composition root: wires data sources → repositories → use cases for every feature.
@@ -7,6 +8,7 @@ import type { Infrastructure } from './infrastructure';
  */
 export const createContainer = (infra: Infrastructure) => ({
   infra,
+  notifications: createNotificationsModule(infra),
 });
 
 export type Container = ReturnType<typeof createContainer>;

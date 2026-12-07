@@ -16,10 +16,12 @@ export interface ScreenHeaderProps {
   onBack?: () => void;
   /** Replaces the default VI/EN switch + avatar. */
   right?: ReactNode;
+  /** Hide the right-hand controls (secondary / modal screens). */
+  plain?: boolean;
 }
 
 /** App bar used by every signed-in screen: title + subtitle, VI/EN switch and the user avatar. */
-export function ScreenHeader({ title, subtitle, back, onBack, right }: ScreenHeaderProps) {
+export function ScreenHeader({ title, subtitle, back, onBack, right, plain }: ScreenHeaderProps) {
   const router = useRouter();
   const { t } = useTranslation();
   const handleBack = onBack ?? (() => (router.canGoBack() ? router.back() : undefined));
@@ -30,12 +32,14 @@ export function ScreenHeader({ title, subtitle, back, onBack, right }: ScreenHea
       onBack={back || onBack ? handleBack : undefined}
       backLabel={t('back')}
       right={
-        right ?? (
-          <>
-            <LanguageSwitch />
-            <UserAvatarButton />
-          </>
-        )
+        plain
+          ? undefined
+          : (right ?? (
+              <>
+                <LanguageSwitch />
+                <UserAvatarButton />
+              </>
+            ))
       }
     />
   );

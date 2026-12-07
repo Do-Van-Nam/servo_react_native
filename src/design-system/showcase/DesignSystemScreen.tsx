@@ -24,6 +24,7 @@ import { Skeleton } from '../components/Skeleton';
 import { StatCard } from '../components/StatCard';
 import { Text } from '../components/Text';
 import { TextField } from '../components/TextField';
+import { Toggle } from '../components/Toggle';
 import { glyphs, type IconName } from '../icons/glyphs';
 import { Icon } from '../icons/Icon';
 import {
@@ -83,6 +84,7 @@ export function DesignSystemScreen({ onBack }: { onBack?: () => void }) {
   const { theme } = useUnistyles();
   const pref = useThemePreference();
   const [seg, setSeg] = useState<'map' | 'list'>('map');
+  const [toggleOn, setToggleOn] = useState(true);
   const [chip, setChip] = useState(1);
   const [choice, setChoice] = useState<'a' | 'b'>('a');
   const [pin, setPin] = useState('');
@@ -256,6 +258,14 @@ export function DesignSystemScreen({ onBack }: { onBack?: () => void }) {
             subtitle="Subtitle"
             leading={<Avatar initials="AB" />}
             onPress={() => toast.success('Pressed')}
+          />
+          <ListRow
+            title="Toggle row"
+            subtitle="Settings"
+            chevron={false}
+            trailing={
+              <Toggle value={toggleOn} onChange={setToggleOn} accessibilityLabel="Toggle row" />
+            }
           />
           <Divider />
           <View style={styles.wrap}>

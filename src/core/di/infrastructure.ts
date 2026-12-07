@@ -10,6 +10,11 @@ import { env, type Env } from '../config/env';
 import { errorReporter, type ErrorReporter } from '../error';
 import { logger, type Logger } from '../logger';
 import { createAxiosHttpClient, type HttpClient } from '../network';
+import {
+  createAppNotificationService,
+  createExpoNotificationPlatform,
+  type NotificationService,
+} from '../notifications';
 import { createQueryClient } from '../query';
 import { appStorage, createSecureStorage, type KeyValueStorage } from '../storage';
 
@@ -25,6 +30,7 @@ export interface Infrastructure {
   queryClient: QueryClient;
   analytics: Analytics;
   errorReporter: ErrorReporter;
+  notifications: NotificationService;
 }
 
 export const createInfrastructure = (): Infrastructure => {
@@ -44,6 +50,24 @@ export const createInfrastructure = (): Infrastructure => {
     maxRetries: CONSTANTS.HTTP_MAX_RETRIES,
   });
   const queryClient = createQueryClient();
+  const notifications = createAppNotificationService({
+    platform: createExpoNotificationPlatform(logger),
+    http,
+    storage: appStorage,
+    logger,
+    queryClient,
+    session,
+  });
   session.onSignOut(() => queryClient.clear());
-  return { env, logger, storage: appStorage, session, http, queryClient, analytics, errorReporter };
+  return {
+    env,
+    logger,
+    storage: appStorage,
+    session,
+    http,
+    queryClient,
+    analytics,
+    errorReporter,
+    notifications,
+  };
 };

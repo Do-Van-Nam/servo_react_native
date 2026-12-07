@@ -311,6 +311,8 @@ export const vi = {
     openSettings: 'Mở Cài đặt',
     settingsTitle: 'Cài đặt thông báo',
     settingsSubtitle: 'Chọn loại thông báo bạn muốn nhận',
+    typesSection: 'Loại thông báo',
+    enabled: 'Đã bật thông báo',
     types: {
       orderReady: 'Món sẵn sàng mang ra',
       orderCreated: 'Đơn mới gửi bếp',

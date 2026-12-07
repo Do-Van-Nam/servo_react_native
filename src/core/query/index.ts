@@ -1,3 +1,4 @@
+export { QUERY_ROOTS, type QueryRoot } from './keys';
 export { useLiveRefetchInterval } from './live';
 export {
   bindQueryManagers,

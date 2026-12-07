@@ -4,6 +4,7 @@ import { act, renderRouter, screen } from 'expo-router/testing-library';
 
 import type * as Auth from '@/core/auth';
 import { pendingRedirect } from '@/core/navigation';
+import type * as Notifications from '@/core/notifications';
 
 import type * as TestInfra from '../infrastructure';
 
@@ -23,11 +24,17 @@ jest.setTimeout(30_000);
 const APP_DIR = path.resolve(__dirname, '../../app');
 
 let mockRestoredUser: Auth.SessionUser | null = null;
+/** OS notification permission; `undetermined` makes the app show the primer after sign-in. */
+let mockPermission: Notifications.PermissionState = 'granted';
 
-jest.mock('@/core/di/infrastructure', () => ({
+jest.mock('@/core/di', () => ({
   createInfrastructure: () => {
     const { createTestInfrastructure } = jest.requireActual<typeof TestInfra>('../infrastructure');
-    const infra = createTestInfrastructure();
+    const { createFakeNotificationPlatform } =
+      jest.requireActual<typeof Notifications>('@/core/notifications');
+    const infra = createTestInfrastructure({
+      notificationPlatform: createFakeNotificationPlatform({ permission: mockPermission }),
+    });
     const { sessionActions } = jest.requireActual<typeof Auth>('@/core/auth');
     infra.session.restore = async () => {
       if (mockRestoredUser) sessionActions.signedIn(mockRestoredUser);
@@ -55,6 +62,7 @@ const renderApp = async (initialUrl: string) => {
 
 beforeEach(() => {
   mockRestoredUser = null;
+  mockPermission = 'granted';
   pendingRedirect.clear();
 });
 
@@ -90,6 +98,14 @@ describe('routing guards', () => {
     expect(app.getPathname()).toBe('/waiter/bill');
     expect(app.getSearchParams()).toEqual({ tableId: 't3' });
     expect(pendingRedirect.peek()).toBeNull();
+  });
+
+  it('shows the notification primer once after sign-in while permission is undetermined', async () => {
+    mockRestoredUser = waiter;
+    mockPermission = 'undetermined';
+    const app = await renderApp('/');
+    expect(app.getPathname()).toBe('/notifications/permission');
+    expect(screen.getByTestId('notification-permission')).toBeOnTheScreen();
   });
 
   it('shows the 404 screen for unknown paths', async () => {

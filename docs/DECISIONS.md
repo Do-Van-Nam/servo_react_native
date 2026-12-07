@@ -82,3 +82,17 @@ Mỗi mục: **Quyết định** · Lý do · Hệ quả / cách đảo ngược
 - Nút back Android giữ mặc định: trong tab có stack lồng (bill → receipt, form) thì pop; ở tab khác tab đầu → về tab đầu (`backBehavior: 'firstRoute'`); ở tab đầu → thoát app.
 - Màn của các feature tạm là `PlaceholderScreen` cho tới Phase 6 (thay dần theo từng feature, xoá component khi xong).
 - Test điều hướng dùng `renderRouter` trên cây `src/app` thật; stub `expo-router/build/testing-library/mocks` vì mock Reanimated chính thức không chạy (D8).
+
+## D15. Composition root tách khỏi core
+
+- `createContainer` phải import `features/*/di.ts`, điều mà `core` không được phép → chuyển container, `DIProvider` / `useUseCases` / `useInfra` và `AppProviders` sang `src/composition`. Luật boundaries: composition → core, shared, design-system và **chỉ** file `di.ts` của feature; presentation / app / test được import composition.
+- `core/di` chỉ còn `createInfrastructure` (hạ tầng dùng chung, không biết feature nào).
+
+## D16. Thông báo
+
+- `expo-notifications` nằm sau interface `NotificationPlatform`; logic (phân loại foreground, dedupe tap, route theo role, invalidate cache, đăng ký token, primer, nhắc local) ở `NotificationService` và được test bằng `FakeNotificationPlatform`. Chi tiết: `docs/NOTIFICATIONS.md`.
+- Đăng ký device token là hạ tầng (giống refresh token) → `core/notifications/device-registrar.ts` gọi thẳng `POST/DELETE /devices`; feature `notifications` chỉ giữ tuỳ chọn theo loại + 2 màn.
+- Có EAS project id → Expo push token; không có → device token gốc (`provider: fcm | apns`) để backend tự gửi qua FCM / APNs.
+- Màn giải thích quyền hiện **một lần** sau lần đăng nhập đầu tiên khi quyền còn `undetermined` (cờ MMKV `notifications.primerShown`, không xoá khi đăng xuất).
+- Chưa dùng background task cho data-only push (mọi push có title/body); cách bật được ghi trong `docs/NOTIFICATIONS.md`.
+- Query key gốc dùng chung ở `core/query/keys.ts` (`QUERY_ROOTS`) để push invalidate đúng cache của feature.

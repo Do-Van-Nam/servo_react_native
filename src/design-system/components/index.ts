@@ -40,3 +40,4 @@ export { StatCard, type StatCardProps } from './StatCard';
 export { Text, type TextProps, type TextTone } from './Text';
 export { TextField, type TextFieldProps } from './TextField';
 export { ToastHost } from './Toast';
+export { Toggle, type ToggleProps } from './Toggle';

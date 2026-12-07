@@ -1,8 +1,8 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, type RenderOptions } from '@testing-library/react-native';
 
-import type { Container } from '@/core/di';
-import { DIProvider } from '@/core/di';
+import type { Container } from '@/composition/container';
+import { DIProvider } from '@/composition/context';
 import { I18nextProvider, i18n } from '@/core/i18n';
 import { DialogHost, SheetHost, ToastHost } from '@/design-system';
 

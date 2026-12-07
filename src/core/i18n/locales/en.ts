@@ -313,6 +313,8 @@ export const en: Translations = {
     openSettings: 'Open Settings',
     settingsTitle: 'Notification settings',
     settingsSubtitle: 'Choose what you want to be notified about',
+    typesSection: 'Notification types',
+    enabled: 'Notifications are on',
     types: {
       orderReady: 'Dishes ready to serve',
       orderCreated: 'New kitchen tickets',

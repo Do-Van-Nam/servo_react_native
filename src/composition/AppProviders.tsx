@@ -6,15 +6,15 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import { CONSTANTS } from '@/core/config';
-import type { Container } from '@/core/di';
-import { DIProvider } from '@/core/di';
 import { ErrorBoundary } from '@/core/error';
 import { I18nextProvider, i18n } from '@/core/i18n';
 import { bindQueryManagers, createQueryPersister, shouldPersistQuery } from '@/core/query';
 import { DialogHost, SheetHost, ToastHost } from '@/design-system';
+import { ForceUpdateGate, OfflineBanner } from '@/shared';
 
-import { ForceUpdateGate } from '../components/ForceUpdateGate';
-import { OfflineBanner } from '../components/OfflineBanner';
+import { DIProvider } from './context';
+
+import type { Container } from './container';
 
 /**
  * Every app-wide provider in one place (gesture root, i18n, query cache with MMKV persistence,

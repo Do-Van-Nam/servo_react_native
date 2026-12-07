@@ -7,6 +7,7 @@ export const STORAGE_KEYS = {
   pendingRedirect: 'nav.pendingRedirect',
   handledNotificationIds: 'notifications.handledIds',
   pushToken: 'notifications.pushToken',
+  notificationPrimerShown: 'notifications.primerShown',
   queryCache: 'query.cache',
 } as const;
 

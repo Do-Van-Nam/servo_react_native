@@ -32,6 +32,8 @@ const ELEMENTS = [
   },
   // The feature folder itself only holds index.ts (public API) and its composition files.
   { type: 'feature', pattern: 'src/features/*', partialMatch: false, capture: ['feature'] },
+  // Composition root: builds the DI container from every feature's di.ts, app-wide providers.
+  { type: 'composition', pattern: 'src/composition', partialMatch: false },
   { type: 'test-support', pattern: 'src/test', partialMatch: false },
   // Startup side effects (theme registration, mock API). Imported only by index.ts.
   { type: 'bootstrap', pattern: 'src/bootstrap', partialMatch: false },
@@ -44,6 +46,7 @@ const otherFeaturePublicApi = {
   element: { types: 'feature' },
   file: { path: 'src/features/*/index.ts' },
 };
+const featureModule = { element: { types: 'feature' }, file: { path: 'src/features/*/di.ts' } };
 const to = (...types) => ({ to: { element: { types } } });
 
 const POLICIES = [
@@ -62,7 +65,7 @@ const POLICIES = [
   // presentation -> own domain/presentation, design-system, core, shared. Never data.
   {
     from: { element: { types: 'feature-presentation' } },
-    allow: to('core', 'core-pure', 'design-system', 'shared'),
+    allow: to('core', 'core-pure', 'design-system', 'shared', 'composition'),
   },
   {
     from: { element: { types: 'feature-presentation' } },
@@ -90,6 +93,12 @@ const POLICIES = [
     },
     allow: { to: otherFeaturePublicApi },
   },
+  // Composition root: infrastructure + each feature's module factory (di.ts), nothing deeper.
+  {
+    from: { element: { types: 'composition' } },
+    allow: to('composition', 'core', 'core-pure', 'design-system', 'shared'),
+  },
+  { from: { element: { types: 'composition' } }, allow: { to: featureModule } },
   // Infrastructure.
   { from: { element: { types: 'core-pure' } }, allow: to('core-pure') },
   { from: { element: { types: 'core' } }, allow: to('core', 'core-pure', 'design-system') },
@@ -108,7 +117,7 @@ const POLICIES = [
   },
   {
     from: { element: { types: 'app' } },
-    allow: to('app', 'design-system', 'shared', 'core', 'core-pure'),
+    allow: to('app', 'composition', 'design-system', 'shared', 'core', 'core-pure'),
   },
   {
     from: { element: { types: 'bootstrap' } },
@@ -119,6 +128,7 @@ const POLICIES = [
   {
     from: { element: { types: 'test-support' } },
     allow: to(
+      'composition',
       'core',
       'core-pure',
       'design-system',
