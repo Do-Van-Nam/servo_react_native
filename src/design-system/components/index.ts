@@ -1,4 +1,5 @@
 export { AppBar, type AppBarProps } from './AppBar';
+export { AutoGrid, type AutoGridProps } from './AutoGrid';
 export { Avatar, Tile, type AvatarProps } from './Avatar';
 export { Badge, StatusDot, type BadgeProps } from './Badge';
 export { Banner, type BannerProps } from './Banner';

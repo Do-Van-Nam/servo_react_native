@@ -5,6 +5,7 @@ import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { useErrorMessage } from '@/core/error';
 import { navigation, PATHS } from '@/core/navigation';
 import {
+  AutoGrid,
   dialog,
   EmptyState,
   ErrorView,
@@ -17,7 +18,6 @@ import {
 import { ScreenHeader } from '@/shared';
 
 import { countByStatus, groupByZone, type Table } from '../../domain';
-import { AutoGrid } from '../components/AutoGrid';
 import { StatusLegend } from '../components/StatusLegend';
 import { TableListRow, TableTile } from '../components/TableTile';
 import { useTableView, type TableView } from '../hooks/use-table-view';
@@ -89,7 +89,7 @@ export function FloorMapScreen() {
                 <Text variant="label" tone="secondary" style={styles.zoneLabel}>
                   {tc(`zones.${zone}`)}
                 </Text>
-                <AutoGrid minItemWidth={theme.size.tableTileMin} gap={theme.space[10]}>
+                <AutoGrid minItemWidth={theme.size.tableTileMin} gap={10}>
                   {inZone.map((table) => (
                     <TableTile key={table.id} table={table} {...cellProps} />
                   ))}
@@ -136,7 +136,7 @@ function FloorSkeleton({ view }: { view: TableView }) {
   return (
     <View testID="tables-loading">
       {view === 'map' ? (
-        <AutoGrid minItemWidth={theme.size.tableTileMin} gap={theme.space[10]}>
+        <AutoGrid minItemWidth={theme.size.tableTileMin} gap={10}>
           {items.map((i) => (
             <Skeleton key={i} height={theme.size.tableTileMin} radius="lg" />
           ))}

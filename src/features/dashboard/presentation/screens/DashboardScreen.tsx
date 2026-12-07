@@ -6,10 +6,9 @@ import { useSessionUser } from '@/core/auth';
 import { useErrorMessage } from '@/core/error';
 import { useLanguage } from '@/core/i18n';
 import { formatMoney } from '@/core/utils';
-import { BarChart, Card, ErrorView, Screen, Skeleton, StatCard } from '@/design-system';
+import { AutoGrid, BarChart, Card, ErrorView, Screen, Skeleton, StatCard } from '@/design-system';
 import { ScreenHeader } from '@/shared';
 
-import { AutoGrid } from '../components/AutoGrid';
 import { PanelCard } from '../components/PanelCard';
 import { StatCardSkeleton } from '../components/StatCardSkeleton';
 import { TableStatusPanel } from '../components/TableStatusPanel';
@@ -57,11 +56,11 @@ export function DashboardScreen() {
           />
         ) : (
           <>
-            <AutoGrid minColumnWidth={STAT_MIN_WIDTH} testID="dashboard-stats">
+            <AutoGrid mode="fit" minItemWidth={STAT_MIN_WIDTH} testID="dashboard-stats">
               {stats ?? Array.from({ length: STAT_COUNT }, (_, i) => <StatCardSkeleton key={i} />)}
             </AutoGrid>
             <View style={styles.panels}>
-              <AutoGrid minColumnWidth={PANEL_MIN_WIDTH}>
+              <AutoGrid mode="fit" minItemWidth={PANEL_MIN_WIDTH}>
                 <RevenuePanel
                   data={revenue.data}
                   error={revenue.isError ? errorMessage(revenue.error) : null}

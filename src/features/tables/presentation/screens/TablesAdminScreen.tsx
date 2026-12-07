@@ -1,14 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { StyleSheet } from 'react-native-unistyles';
 
 import { useErrorMessage } from '@/core/error';
 import { navigation, PATHS } from '@/core/navigation';
-import { Button, EmptyState, ErrorView, Screen, Skeleton, toast } from '@/design-system';
+import { AutoGrid, Button, EmptyState, ErrorView, Screen, Skeleton, toast } from '@/design-system';
 import { ScreenHeader } from '@/shared';
 
 import { canDeleteTable, zonesInUse, type Table } from '../../domain';
-import { AutoGrid } from '../components/AutoGrid';
 import { TableAdminCard } from '../components/TableAdminCard';
 import { useDeleteTable, useTables } from '../hooks/use-tables';
 
@@ -21,7 +20,6 @@ export function TablesAdminScreen() {
   const { t } = useTranslation('tables');
   const { t: tc } = useTranslation();
   const { t: te } = useTranslation('errors');
-  const { theme } = useUnistyles();
   const errorMessage = useErrorMessage();
   const tables = useTables();
   const deletion = useDeleteTable();
@@ -49,7 +47,7 @@ export function TablesAdminScreen() {
   const renderContent = () => {
     if (tables.isPending) {
       return (
-        <AutoGrid minItemWidth={ADMIN_CARD_MIN_WIDTH} gap={theme.space[10]} testID="tables-loading">
+        <AutoGrid minItemWidth={ADMIN_CARD_MIN_WIDTH} gap={10} testID="tables-loading">
           {Array.from({ length: SKELETON_COUNT }, (_, i) => (
             <Skeleton key={i} height={SKELETON_HEIGHT} radius="lg" />
           ))}
@@ -71,7 +69,7 @@ export function TablesAdminScreen() {
       return <EmptyState icon="grid" title={t('empty')} testID="tables-empty" />;
     }
     return (
-      <AutoGrid minItemWidth={ADMIN_CARD_MIN_WIDTH} gap={theme.space[10]}>
+      <AutoGrid minItemWidth={ADMIN_CARD_MIN_WIDTH} gap={10}>
         {visible.map((table) => (
           <TableAdminCard key={table.id} table={table} onEdit={edit} onDelete={remove} />
         ))}
