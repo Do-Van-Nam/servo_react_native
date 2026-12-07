@@ -1,0 +1,48 @@
+# M2 + M5 → A2: a manager adds a waiter with a PIN, who can then sign in with it.
+appId: ${APP_ID || 'com.anhbeo.servo.dev'}
+name: New staff member signs in with the PIN set by the manager
+tags: [manager, auth]
+---
+- runFlow:
+    file: subflows/sign-in.yaml
+    env:
+      ROLE: manager
+      PIN: '3456'
+- tapOn:
+    id: tab-staff
+- tapOn:
+    id: staff-add
+- tapOn:
+    id: staff-name
+- inputText: Trần Văn Test
+- tapOn:
+    id: staff-phone
+- inputText: '0901234567'
+- tapOn:
+    id: staff-role-waiter
+- tapOn:
+    id: staff-shift-evening
+- tapOn:
+    id: staff-pin
+- inputText: '4321'
+- tapOn:
+    id: form-save
+- extendedWaitUntil:
+    visible: Trần Văn Test
+    timeout: 10000
+
+- runFlow: subflows/sign-out.yaml
+- tapOn:
+    id: role-waiter
+- tapOn:
+    id: pin-key-4
+- tapOn:
+    id: pin-key-3
+- tapOn:
+    id: pin-key-2
+- tapOn:
+    id: pin-key-1
+- extendedWaitUntil:
+    visible:
+      id: tab-tables
+    timeout: 10000

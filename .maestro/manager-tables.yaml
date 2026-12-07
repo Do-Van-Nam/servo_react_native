@@ -1,0 +1,41 @@
+# M4 + M5: add a table through the form sheet, delete it, undo the delete.
+appId: ${APP_ID || 'com.anhbeo.servo.dev'}
+name: Manager adds and deletes a table
+tags: [manager, admin]
+---
+- runFlow:
+    file: subflows/sign-in.yaml
+    env:
+      ROLE: manager
+      PIN: '3456'
+- tapOn:
+    id: tab-tables
+- assertVisible:
+    id: tables-admin
+- tapOn:
+    id: add-table
+- tapOn:
+    id: table-name
+- inputText: B99
+- tapOn:
+    id: table-seats
+- eraseText
+- inputText: '6'
+- tapOn:
+    id: table-zone-outdoor
+- tapOn:
+    id: form-save
+- extendedWaitUntil:
+    visible: B99
+    timeout: 10000
+
+- tapOn:
+    id: 'delete-table-.*'
+    childOf:
+      id: 'admin-table-.*'
+      containsChild:
+        text: B99
+- assertNotVisible: B99
+- tapOn:
+    id: toast-action
+- assertVisible: B99

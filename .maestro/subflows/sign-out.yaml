@@ -1,0 +1,13 @@
+# Signs out from any signed-in screen through the account sheet.
+appId: ${APP_ID || 'com.anhbeo.servo.dev'}
+---
+- tapOn:
+    id: open-account
+- tapOn:
+    id: account-logout
+- tapOn:
+    id: dialog-confirm
+- extendedWaitUntil:
+    visible:
+      id: role-select
+    timeout: 10000

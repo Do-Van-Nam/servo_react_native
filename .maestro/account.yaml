@@ -1,0 +1,32 @@
+# X1: switch language and theme in the account sheet, then sign out.
+appId: ${APP_ID || 'com.anhbeo.servo.dev'}
+name: Account sheet
+tags: [account, smoke]
+---
+- runFlow:
+    file: subflows/sign-in.yaml
+    env:
+      ROLE: waiter
+      PIN: '1234'
+- tapOn:
+    id: open-account
+- assertVisible:
+    id: account-user
+# The screen behind the sheet has its own VI/EN switch: stay inside the sheet.
+- tapOn:
+    text: EN
+    childOf:
+      id: account
+- assertVisible: Sign out
+- tapOn:
+    text: VI
+    childOf:
+      id: account
+- tapOn:
+    id: account-logout
+- tapOn:
+    id: dialog-confirm
+- extendedWaitUntil:
+    visible:
+      id: role-select
+    timeout: 10000
