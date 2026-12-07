@@ -17,6 +17,8 @@ export interface ListRowProps {
   chevron?: boolean;
   testID?: string;
   accessibilityHint?: string;
+  /** Background level: 1 on screens (default), 2 inside a sheet whose background is surface 1. */
+  surface?: 1 | 2;
 }
 
 /** Row on surface.1 (radius 16, padding 14×16) — design's list view rows. */
@@ -29,6 +31,7 @@ export function ListRow({
   chevron = true,
   testID,
   accessibilityHint,
+  surface = 1,
 }: ListRowProps) {
   const { theme } = useUnistyles();
   const content = (
@@ -52,7 +55,7 @@ export function ListRow({
   );
   if (!onPress) {
     return (
-      <View style={styles.row} testID={testID}>
+      <View style={[styles.row, surface === 2 && styles.raised]} testID={testID}>
         {content}
       </View>
     );
@@ -63,7 +66,7 @@ export function ListRow({
       accessibilityRole="button"
       accessibilityHint={accessibilityHint}
       testID={testID}
-      style={styles.row}
+      style={[styles.row, surface === 2 && styles.raised]}
     >
       {content}
     </Pressable>
@@ -85,6 +88,7 @@ const styles = StyleSheet.create((theme) => ({
     paddingHorizontal: theme.space[16],
     minHeight: theme.size.hitMin + 16,
   },
+  raised: { backgroundColor: theme.colors.surface[2] },
   texts: { flex: 1, minWidth: 0, gap: theme.space[2] },
   divider: (spacing: number) => ({
     height: 1,
