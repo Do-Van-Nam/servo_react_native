@@ -200,6 +200,13 @@ export const vi = {
     served: 'Đã mang ra bàn',
     servedSub: '{{number}} hoàn tất phục vụ',
     empty: 'Không có đơn',
+    emptyMessage: 'Đơn mới gửi bếp sẽ hiện ở đây.',
+    outOfStock: 'Món tạm hết',
+    outOfStockSub: '{{name}} đang hết hàng',
+    inCart: '{{name}}, đã có {{count}} trong giỏ',
+    cartSummary: 'Giỏ order: {{count}} món, {{total}}',
+    dishes: 'Danh sách món',
+    noDishes: 'Danh mục này chưa có món',
   },
   kitchen: {
     title: 'Hàng đợi bếp',
@@ -222,6 +229,7 @@ export const vi = {
     completed: 'Món sẵn sàng · {{number}}',
     completedSub: 'Đã đẩy thông báo cho phục vụ bàn {{name}}',
     empty: 'Không có đơn',
+    filter: 'Lọc đơn theo trạng thái',
   },
   billing: {
     title: 'Thanh toán bàn {{name}}',

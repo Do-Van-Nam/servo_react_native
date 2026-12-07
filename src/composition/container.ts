@@ -4,6 +4,7 @@ import { createBillingModule } from '@/features/billing/di';
 import { createDashboardModule } from '@/features/dashboard/di';
 import { createMenuModule } from '@/features/menu/di';
 import { createNotificationsModule } from '@/features/notifications/di';
+import { createOrdersModule } from '@/features/orders/di';
 import { createStaffModule } from '@/features/staff/di';
 import { createTablesModule } from '@/features/tables/di';
 
@@ -19,6 +20,7 @@ export const createContainer = (infra: Infrastructure) => ({
   dashboard: createDashboardModule(infra),
   menu: createMenuModule(infra),
   notifications: createNotificationsModule(infra),
+  orders: createOrdersModule(infra),
   staff: createStaffModule(infra),
   tables: createTablesModule(infra),
 });
