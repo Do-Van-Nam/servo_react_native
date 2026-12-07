@@ -339,27 +339,34 @@ Realtime: prototype cần "Waiter gửi → Chef thấy ngay". Template dùng **
 
 ## 6. Giả định và chỗ thiếu
 
-| #   | Chỗ thiếu / mơ hồ                                        | Giả định                                                                                                                                                                    |
-| --- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| G1  | Thiết kế chỉ có dark                                     | Dark mặc định = đúng thiết kế; light suy ra (§3.3); cho chọn Hệ thống / Tối / Sáng                                                                                          |
-| G2  | PIN không được validate trong prototype                  | `POST /auth/pin-login {role, pin}`; mock: mỗi nhân viên có PIN, PIN mặc định mock `1234` (waiter Linh), `2345` (chef Đức), `3456` (manager Hà); sai 5 lần → khoá 30s (mock) |
-| G3  | Không có đăng xuất / cài đặt trong app                   | Thêm sheet Tài khoản (X1) mở từ avatar                                                                                                                                      |
-| G4  | Bàn chuyển sang `billing` khi nào?                       | Thêm action "Yêu cầu tính tiền" (long-press bàn serving ở W1, và tự chuyển khi waiter mở W4 cho bàn đó)                                                                     |
-| G5  | Tab "Gọi món" khi chưa chọn bàn (prototype mặc định B04) | Nhớ bàn gần nhất trong store; nếu chưa có → EmptyState "Chọn bàn để gọi món"                                                                                                |
-| G6  | Tab "Đã xong" của bếp                                    | Danh sách đơn ready (§1.3)                                                                                                                                                  |
-| G7  | Xoá có "Hoàn tác 10 giây"                                | Toast có nút Hoàn tác; xoá optimistic khỏi UI, chỉ gọi `DELETE` sau 10s nếu không hoàn tác                                                                                  |
-| G8  | Ảnh món là placeholder "ẢNH"                             | `imageUrl` tuỳ chọn, hiển thị bằng expo-image, fallback placeholder như thiết kế; form chưa có upload ảnh (ngoài phạm vi)                                                   |
-| G9  | Ngưỡng trễ là prop prototype (5–40')                     | Đọc từ `GET /settings/kitchen` (mặc định 15); chưa có UI sửa                                                                                                                |
-| G10 | Thời gian chờ đơn                                        | Tính từ `createdAt`, cập nhật mỗi 60s thực                                                                                                                                  |
-| G11 | Số hoá đơn `HD74xx`, số đơn `#10xx`                      | Do backend sinh; mock tăng dần                                                                                                                                              |
-| G12 | Dashboard số liệu tĩnh (▲12%, biểu đồ)                   | Mock trả dữ liệu như prototype, tính lại revenue/orderCount khi có thanh toán trong phiên mock                                                                              |
-| G13 | "In hóa đơn", "Gửi Zalo/email"                           | Gọi endpoint mock → toast; chưa tích hợp máy in / Zalo thật                                                                                                                 |
-| G14 | Waiter thấy đơn của ai?                                  | Mock trả mọi đơn chưa served; có tham số `waiterId` sẵn cho backend thật                                                                                                    |
-| G15 | Tên món song ngữ, ghi chú                                | Lưu mã ghi chú (`NoteCode`) thay vì chuỗi tiếng Việt; dịch ở client                                                                                                         |
-| G16 | Thông báo                                                | Không có màn danh sách thông báo → chỉ làm quyền / token / điều hướng / cài đặt (X2, X3)                                                                                    |
-| G17 | Chế độ thiết bị                                          | Theo kích thước màn (breakpoint 768), không có nút Phone/Tablet như khung prototype                                                                                         |
-| G18 | Tablet xoay                                              | Hỗ trợ cả dọc và ngang trên tablet; phone khoá dọc                                                                                                                          |
-| G19 | Phân trang                                               | API danh sách quản trị có `page/limit`; UI dùng infinite scroll (dữ liệu mẫu nhỏ nên ít khi thấy trang 2)                                                                   |
+| #   | Chỗ thiếu / mơ hồ                                        | Giả định                                                                                                                                                                      |
+| --- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G1  | Thiết kế chỉ có dark                                     | Dark mặc định = đúng thiết kế; light suy ra (§3.3); cho chọn Hệ thống / Tối / Sáng                                                                                            |
+| G2  | PIN không được validate trong prototype                  | `POST /auth/pin-login {role, pin}`; mock: mỗi nhân viên có PIN, PIN mặc định mock `1234` (waiter Linh), `2345` (chef Đức), `3456` (manager Hà); sai 5 lần → khoá 30s (mock)   |
+| G3  | Không có đăng xuất / cài đặt trong app                   | Thêm sheet Tài khoản (X1) mở từ avatar                                                                                                                                        |
+| G4  | Bàn chuyển sang `billing` khi nào?                       | Thêm action "Yêu cầu tính tiền" (long-press bàn serving ở W1, và tự chuyển khi waiter mở W4 cho bàn đó)                                                                       |
+| G5  | Tab "Gọi món" khi chưa chọn bàn (prototype mặc định B04) | Nhớ bàn gần nhất trong store; nếu chưa có → EmptyState "Chọn bàn để gọi món"                                                                                                  |
+| G6  | Tab "Đã xong" của bếp                                    | Danh sách đơn ready (§1.3)                                                                                                                                                    |
+| G7  | Xoá có "Hoàn tác 10 giây"                                | Toast có nút Hoàn tác; xoá optimistic khỏi UI, chỉ gọi `DELETE` sau 10s nếu không hoàn tác                                                                                    |
+| G8  | Ảnh món là placeholder "ẢNH"                             | `imageUrl` tuỳ chọn, hiển thị bằng expo-image, fallback placeholder như thiết kế; form chưa có upload ảnh (ngoài phạm vi)                                                     |
+| G9  | Ngưỡng trễ là prop prototype (5–40')                     | Đọc từ `GET /settings/kitchen` (mặc định 15); chưa có UI sửa                                                                                                                  |
+| G10 | Thời gian chờ đơn                                        | Tính từ `createdAt`, cập nhật mỗi 60s thực                                                                                                                                    |
+| G11 | Số hoá đơn `HD74xx`, số đơn `#10xx`                      | Do backend sinh; mock tăng dần                                                                                                                                                |
+| G12 | Dashboard số liệu tĩnh (▲12%, biểu đồ)                   | Mock trả dữ liệu như prototype, tính lại revenue/orderCount khi có thanh toán trong phiên mock                                                                                |
+| G13 | "In hóa đơn", "Gửi Zalo/email"                           | Gọi endpoint mock → toast; chưa tích hợp máy in / Zalo thật                                                                                                                   |
+| G14 | Waiter thấy đơn của ai?                                  | Mock trả mọi đơn chưa served; có tham số `waiterId` sẵn cho backend thật                                                                                                      |
+| G15 | Tên món song ngữ, ghi chú                                | Lưu mã ghi chú (`NoteCode`) thay vì chuỗi tiếng Việt; dịch ở client                                                                                                           |
+| G16 | Thông báo                                                | Không có màn danh sách thông báo → chỉ làm quyền / token / điều hướng / cài đặt (X2, X3)                                                                                      |
+| G17 | Chế độ thiết bị                                          | Theo kích thước màn (breakpoint 768), không có nút Phone/Tablet như khung prototype                                                                                           |
+| G18 | Tablet xoay                                              | Hỗ trợ cả dọc và ngang trên tablet; phone khoá dọc                                                                                                                            |
+| G19 | Phân trang                                               | API danh sách quản trị có `page/limit`; UI dùng infinite scroll (dữ liệu mẫu nhỏ nên ít khi thấy trang 2)                                                                     |
+| G20 | Màn Món ăn (M3) không có chip "Tất cả" trong prototype   | Mở ở danh mục đầu tiên; nếu danh mục đang chọn bị xoá thì quay về danh mục đầu. Số món / số hết hàng ở tiêu đề lấy từ `total` của `GET /dishes?limit=1` (và `&inStock=false`) |
+| G21 | Quản lý tự xoá tài khoản của mình                        | Không có nút Xoá ở dòng của chính mình (gắn nhãn "Bạn"); use case và mock đều từ chối (`SELF_DELETE`, 409)                                                                    |
+| G22 | Ca "Toàn thời gian" không có trong chip form nhân sự     | Form chỉ có Sáng / Chiều / Tối như thiết kế; nhân viên đang là `fullTime` thì thêm chip đó khi sửa để không mất giá trị                                                       |
+| G23 | Xoá bàn đang phục vụ                                     | Chỉ xoá được bàn trống: bàn khác báo lỗi bằng toast, không gửi request; backend cũng chặn (`TABLE_BUSY`)                                                                      |
+| G24 | Form sửa mở từ deep link                                 | Form lấy entity từ cache danh sách, không có thì gọi `GET /x/:id` (staff, món); bàn đọc từ danh sách. Không tìm thấy → thông báo + nút Đóng                                   |
+| G25 | Tài khoản (X1) không có API                              | Feature `account` chỉ có presentation: đọc phiên, đổi ngôn ngữ / theme (lưu local), đăng xuất qua `@/features/auth` (`useSignOut`)                                            |
+| G26 | Lưới `repeat(auto-fill/auto-fit, minmax())` của thiết kế | `AutoGrid` (design-system) đo chiều rộng để chia cột; danh sách dài dùng FlashList `numColumns`                                                                               |
 
 ---
 
@@ -370,11 +377,11 @@ Feature `orders` gộp gọi món + giỏ (W2, W2a), trạng thái đơn của p
 | Feature       | Màn                 | Domain | Data | Presentation | Test |
 | ------------- | ------------------- | ------ | ---- | ------------ | ---- |
 | auth          | A1, A2              | ✅     | ✅   | ✅           | ✅   |
-| tables        | W1, M4, M5 (bàn)    | ☐      | ☐    | ☐            | ☐    |
-| menu          | M3, M5 (món)        | ☐      | ☐    | ☐            | ☐    |
+| tables        | W1, M4, M5 (bàn)    | ✅     | ✅   | ✅           | ✅   |
+| menu          | M3, M5 (món)        | ✅     | ✅   | ✅           | ✅   |
 | orders        | W2, W2a, W3, C1, C2 | ☐      | ☐    | ☐            | ☐    |
 | billing       | W4, W5              | ☐      | ☐    | ☐            | ☐    |
-| staff         | M2, M5 (nhân sự)    | ☐      | ☐    | ☐            | ☐    |
-| dashboard     | M1                  | ☐      | ☐    | ☐            | ☐    |
+| staff         | M2, M5 (nhân sự)    | ✅     | ✅   | ✅           | ✅   |
+| dashboard     | M1                  | ✅     | ✅   | ✅           | ✅   |
 | notifications | X2, X3              | ✅     | ✅   | ✅           | ✅   |
-| account       | X1                  | ☐      | ☐    | ☐            | ☐    |
+| account       | X1                  | —      | —    | ✅           | ✅   |

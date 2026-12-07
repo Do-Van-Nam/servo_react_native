@@ -116,3 +116,15 @@ Mỗi mục: **Quyết định** · Lý do · Hệ quả / cách đảo ngược
 - GitHub Actions: `ci.yml` (PR + `main`: typegen → typecheck → lint → test có coverage) và `eas.yml` (chạy tay: build theo profile hoặc OTA theo channel, cần secret `EXPO_TOKEN`).
 - `npm run gen:feature` là script Node thuần (không dùng plop) để không thêm dependency. Script sinh feature chạy được ngay kèm test và tự nối vào container, `QUERY_ROOTS`, i18n. `npm run rename` sửa text ở `app.config.ts`, package, locale, ví dụ deep link và `eas.json` / `.env*`.
 - Jest mock `@sentry/react-native`: SDK thật tạo `setInterval` ngay khi import nên worker Jest không thoát được.
+
+## D20. Các feature quản trị và tổng quan (đợt 1, Phase 6)
+
+- **Phát triển song song**: mỗi feature làm trong một git worktree riêng (`node_modules` là junction tới repo chính), rồi merge `--no-ff` vào `main`. Xung đột chỉ xảy ra ở `composition/container.ts` (mỗi feature thêm một dòng).
+- **Màu trạng thái bàn** dùng token có sẵn: trống = `status.success`, đang phục vụ = `status.warning`, chờ thanh toán = `status.attention`; sơ đồ bàn và dashboard dùng chung.
+- **Yêu cầu tính tiền (G4)**: nhấn giữ bàn đang phục vụ (hoặc dùng action của trình đọc màn hình) → xác nhận → `POST /tables/:id/request-bill` → cập nhật bàn đó trong cache. Chế độ Sơ đồ / Danh sách lưu ở `STORAGE_KEYS.tableView` và giữ lại sau khi đăng xuất (là tuỳ chọn thiết bị).
+- **Sơ đồ bàn không polling**: làm mới bằng kéo xuống và khi push invalidate `QUERY_ROOTS.tables`. Polling chỉ dùng cho đơn / bếp (D12).
+- **Bật / tắt còn hàng** là optimistic, lỗi thì trả lại trạng thái cũ và hiện toast. Danh sách món và nhân sự là infinite query, 20 mục mỗi trang (FlashList, đã nạp `@shopify/flash-list/jestSetup`).
+- **Lỗi form**: `fieldErrors` hoặc 409 từ backend hiện dưới đúng field (`phone: duplicate` → `staff.duplicatePhone`, trùng số bàn → `validation.duplicateTable`); lỗi khác hiện toast. Giá tiền nhận cả dạng "65.000đ" (`parseMoneyInput`).
+- **Đăng xuất**: `useSignOut()` (`@/features/auth`) chỉ gọi use case và chặn bấm lặp. Xoá cache query, gỡ push token và xoá dữ liệu theo user là việc của các listener `session.onSignOut` đăng ký trong `createInfrastructure`.
+- **Sheet tài khoản**: khi mở màn khác (Cài đặt thông báo, Design system) thì `router.back()` đóng sheet trước, rồi mới `navigation.navigate`, để màn mới không bị đẩy chồng lên sheet.
+- **Dashboard**: biểu đồ luôn đủ các giờ 11h–18h (giờ không có doanh thu = 0), top 4 món; lỗi summary hiện toàn màn (có thử lại), lỗi biểu đồ chỉ hiện trong panel, lỗi top món thì ẩn phần đó.
