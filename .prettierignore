@@ -1,0 +1,9 @@
+.expo
+PROMPT_RN_TEMPLATE.md
+android
+coverage
+design
+dist
+ios
+node_modules
+package-lock.json
