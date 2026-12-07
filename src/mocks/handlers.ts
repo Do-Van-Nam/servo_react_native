@@ -454,6 +454,17 @@ export const createHandlers = ({ baseUrl, latencyMs }: MockOptions) => {
         return HttpResponse.json(dto, { status: 201 });
       }),
     ),
+    http.get(
+      u('/staff/:id'),
+      authed<{ id: string }>(({ params, me }) => {
+        const denied = managerOnly(me);
+        if (denied) return denied;
+        const row = db.staff.find((s) => s.id === params.id);
+        if (!row) return error(404, 'NOT_FOUND', 'Staff not found');
+        const { pin: _pin, ...dto } = row;
+        return HttpResponse.json(dto);
+      }),
+    ),
     http.patch(
       u('/staff/:id'),
       authed<{ id: string }>(async ({ request, params, me }) => {
