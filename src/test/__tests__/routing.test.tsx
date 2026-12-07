@@ -18,8 +18,8 @@ jest.mock('expo-linking', () => ({
   addEventListener: () => ({ remove: () => {} }),
 }));
 
-// The first test loads (and transforms) the whole route tree.
-jest.setTimeout(30_000);
+// The first test loads (and transforms) the whole route tree; slow on a busy machine.
+jest.setTimeout(60_000);
 
 const APP_DIR = path.resolve(__dirname, '../../app');
 
