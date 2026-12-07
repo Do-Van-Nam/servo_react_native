@@ -1,0 +1,67 @@
+name: EAS build / update
+
+# Manual only: builds cost EAS minutes. Needs the EXPO_TOKEN repository secret
+# (expo.dev → Account settings → Access tokens) and `eas init` done once (EAS_PROJECT_ID).
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Build a binary or publish an OTA update
+        type: choice
+        options: [build, update]
+        default: build
+      profile:
+        description: Build profile / update channel
+        type: choice
+        options: [development, staging, production]
+        default: staging
+      platform:
+        description: Platform (builds only)
+        type: choice
+        options: [all, android, ios]
+        default: all
+      message:
+        description: Update message (updates only)
+        type: string
+        default: ''
+
+jobs:
+  eas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        if: inputs.action == 'build'
+        run: >-
+          eas build --non-interactive --no-wait
+          --profile ${{ inputs.profile }}
+          --platform ${{ inputs.platform }}
+
+      - name: Update
+        if: inputs.action == 'update'
+        env:
+          CHANNEL: ${{ inputs.profile }}
+          MESSAGE: ${{ inputs.message }}
+        run: |
+          case "$CHANNEL" in
+            production) ENVIRONMENT=production ;;
+            staging) ENVIRONMENT=preview ;;
+            *) ENVIRONMENT=development ;;
+          esac
+          eas update --non-interactive --channel "$CHANNEL" --environment "$ENVIRONMENT" \
+            --message "${MESSAGE:-$(git log -1 --pretty=%s)}"

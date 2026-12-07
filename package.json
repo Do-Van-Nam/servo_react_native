@@ -97,7 +97,8 @@
     "gen:icons": "node scripts/generate-icons.mjs",
     "rename": "node scripts/rename.mjs",
     "doctor": "expo-doctor",
-    "prepare": "husky"
+    "prepare": "husky",
+    "typegen": "node scripts/gen-route-types.mjs"
   },
   "private": true
 }
