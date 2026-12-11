@@ -124,7 +124,7 @@ Mỗi mục: **Quyết định** · Lý do · Hệ quả / cách đảo ngược
 - **Yêu cầu tính tiền (G4)**: nhấn giữ bàn đang phục vụ (hoặc dùng action của trình đọc màn hình) → xác nhận → `POST /tables/:id/request-bill` → cập nhật bàn đó trong cache. Chế độ Sơ đồ / Danh sách lưu ở `STORAGE_KEYS.tableView` và giữ lại sau khi đăng xuất (là tuỳ chọn thiết bị).
 - **Sơ đồ bàn không polling**: làm mới bằng kéo xuống và khi push invalidate `QUERY_ROOTS.tables`. Polling chỉ dùng cho đơn / bếp (D12).
 - **Bật / tắt còn hàng** là optimistic, lỗi thì trả lại trạng thái cũ và hiện toast. Danh sách món và nhân sự là infinite query, 20 mục mỗi trang (FlashList, đã nạp `@shopify/flash-list/jestSetup`).
-- **Lỗi form**: `fieldErrors` hoặc 409 từ backend hiện dưới đúng field (`phone: duplicate` → `staff.duplicatePhone`, trùng số bàn → `validation.duplicateTable`); lỗi khác hiện toast. Giá tiền nhận cả dạng "65.000đ" (`parseMoneyInput`).
+- **Lỗi form**: `fieldErrors` hoặc 409 từ backend hiện dưới đúng field (theo `code` của backend: `EMAIL_TAKEN` → `staff.duplicateEmail`, `STAFF_PIN_TAKEN` → `staff.duplicatePin`, `TABLE_NAME_TAKEN` → `validation.duplicateTable`, xem D24); lỗi khác hiện toast. Giá tiền nhận cả dạng "65.000đ" (`parseMoneyInput`).
 - **Đăng xuất**: `useSignOut()` (`@/features/auth`) chỉ gọi use case và chặn bấm lặp. Xoá cache query, gỡ push token và xoá dữ liệu theo user là việc của các listener `session.onSignOut` đăng ký trong `createInfrastructure`.
 - **Sheet tài khoản**: khi mở màn khác (Cài đặt thông báo, Design system) thì `router.back()` đóng sheet trước, rồi mới `navigation.navigate`, để màn mới không bị đẩy chồng lên sheet.
 - **Dashboard**: biểu đồ luôn đủ các giờ 11h–18h (giờ không có doanh thu = 0), top 4 món; lỗi summary hiện toàn màn (có thử lại), lỗi biểu đồ chỉ hiện trong panel, lỗi top món thì ẩn phần đó.
@@ -152,3 +152,20 @@ Mỗi mục: **Quyết định** · Lý do · Hệ quả / cách đảo ngược
 - **iOS** không prebuild được trên Windows (Expo bỏ qua): kiểm tra trên macOS / Linux, hoặc bằng `eas build`.
 - **Không chạy prebuild trong git worktree có `node_modules` là junction / symlink**: bước đổi tên package Android của `@expo/config-plugins` ghép pattern glob bằng `path.join` (có `\` trên Windows), nên quét cả cây thư mục và đi theo junction, chạy mãi không xong. Chạy trong checkout thường thì mất khoảng 1,5 phút.
 - **Jest** đôi khi in cảnh báo "A worker process has failed to exit gracefully" khi chạy nhiều worker. Chạy từng suite riêng với `--detectOpenHandles` (cả 40 suite) không thấy handle nào. Cảnh báo chỉ do worker bị dừng cưỡng bức lúc teardown khi máy đang tải nặng, không làm test sai.
+
+## D24. Khớp contract với backend thật (servo-web `apps/api`)
+
+- **Nguồn contract**: `servo-web/packages/contracts`. Mock MSW (`src/mocks`) trả đúng shape và enum của API thật, nên dev offline và Jest vẫn chạy mà không cần backend.
+- **Enum**: API dùng UPPER_CASE (`WAITER`, `FULL_TIME`, `BANK_QR`…), app giữ chữ thường. Chỉ có tầng data chuyển đổi (`core/types/api-enums.ts` và các `*-dto.ts`). `ADMIN` đăng nhập như `manager`; tài khoản không có ca hiện là "toàn thời gian".
+- **Lỗi**: backend trả RFC 9457 Problem Details. `error-mapper` lấy `detail ?? title` làm message và `errors[]` làm `fieldErrors`. 429 đọc header `Retry-After`. Các form xử lý lỗi theo `code`: `EMAIL_TAKEN`, `STAFF_PIN_TAKEN`, `TABLE_NAME_TAKEN`, `DISH_UNAVAILABLE`, `ORDER_INVALID_TRANSITION`, `TABLE_HAS_OPEN_ORDERS`.
+- **Phân trang**: món và đơn dùng cursor `{items, nextCursor}`. Thống kê món (tổng / hết hàng) đi hết các trang với `limit=100`. `GET /staff` trả hết một lần (không phân trang), và không có `GET /staff/:id`, nên `get(id)` lấy từ danh sách.
+- **Query mảng**: axios dùng `paramsSerializer { indexes: null }` để gửi `status=PENDING&status=COOKING` (Express đọc thành mảng).
+- **Nhân viên có email** (bắt buộc ở backend): thêm field vào form, lưu chữ thường.
+- **Ghi chú món**: app giữ mã camelCase (`notSpicy`), API dùng snake (`not_spicy`) giống web; chuyển đổi trong `order-dto.ts`.
+- **Đơn đã huỷ** (`CANCELLED`) bị lọc khỏi danh sách đơn đang chạy.
+- **Dashboard**: summary ghép từ `/dashboard/summary` và `/dashboard/tables`, còn số đơn chờ mang ra lấy từ `/orders?status=READY`. Không dùng live-orders vì endpoint này chỉ trả tối đa 8 đơn. `revenueDeltaPct` là null khi hôm qua không có doanh thu, lúc đó không hiện % thay đổi.
+- **Tuỳ chọn thông báo**: API lưu ma trận loại × kênh (`IN_APP` / `EMAIL` / `PUSH`) và `PUT` ghi đè cả ma trận. Công tắc trong app là kênh `PUSH`; khi lưu, app `GET` ma trận rồi chỉ đổi cột `PUSH` để giữ nguyên các kênh chỉnh trên web. Loại theo vai trò: phục vụ = món xong, gọi nhân viên, yêu cầu tính tiền; bếp = đơn mới, đơn trễ; quản lý = đơn mới, đơn trễ, yêu cầu tính tiền, đặt bàn mới.
+- **Backend còn thiếu**:
+  - Không có endpoint in hoá đơn, nên đã bỏ nút In ở W5. Nếu cần có thể in trên máy bằng `expo-print`.
+  - Gửi hoá đơn chỉ hỗ trợ email (`POST /payments/:id/send {email}`), nên W5 cho nhập email.
+  - Không có đăng ký push token native (`/devices`); backend chỉ có web-push. Mock vẫn giữ `/devices` để luồng push trong app chạy được, còn khi chạy với backend thật thì đăng ký token sẽ lỗi (không chặn app).

@@ -3,18 +3,27 @@ import type { HttpClient } from '@/core/network';
 import {
   KitchenSettingsDtoSchema,
   OrderDtoSchema,
-  OrderListDtoSchema,
+  OrderPageDtoSchema,
+  toApiStatus,
   toCreateOrderDto,
 } from './order-dto';
 
 import type { NewOrder, OrderAction, OrderFilter } from '../domain';
 
+/** Largest page the API serves. */
+export const ORDER_PAGE_SIZE = 100;
+
 /** Remote data source: raw endpoints, DTOs in and out. */
 export const createOrdersApi = (http: HttpClient) => ({
-  list: (filter: OrderFilter) =>
+  list: (filter: OrderFilter, cursor: string | undefined) =>
     http.get('/orders', {
-      schema: OrderListDtoSchema,
-      params: { status: filter.statuses?.join(','), tableId: filter.tableId },
+      schema: OrderPageDtoSchema,
+      params: {
+        status: filter.statuses?.map(toApiStatus),
+        tableId: filter.tableId,
+        cursor,
+        limit: ORDER_PAGE_SIZE,
+      },
     }),
   create: (order: NewOrder) =>
     http.post('/orders', toCreateOrderDto(order), { schema: OrderDtoSchema }),

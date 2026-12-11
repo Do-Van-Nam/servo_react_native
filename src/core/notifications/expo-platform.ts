@@ -116,7 +116,7 @@ export const createExpoNotificationPlatform = (logger: Logger): NotificationPlat
             name: c.name,
             importance:
               c.importance === 'high' ? AndroidImportance.HIGH : AndroidImportance.DEFAULT,
-            sound: 'default',
+            // Channel `sound` names a file in res/raw; leaving it out keeps the system default sound.
             vibrationPattern: c.importance === 'high' ? [0, 250, 150, 250] : undefined,
           }),
         ),

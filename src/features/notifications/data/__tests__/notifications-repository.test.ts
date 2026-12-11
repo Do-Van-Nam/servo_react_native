@@ -23,20 +23,38 @@ describe('notifications repository', () => {
     const repository = await setup();
     await expect(repository.getPrefs()).resolves.toEqual({
       ok: true,
-      value: { orderReady: true, orderCreated: true, orderLate: true, payment: true },
+      value: {
+        orderReady: true,
+        orderCreated: false,
+        orderLate: true,
+        callStaff: true,
+        billRequested: true,
+        reservationCreated: false,
+      },
     });
   });
 
   it('persists changes', async () => {
     const repository = await setup();
-    const next = { orderReady: false, orderCreated: true, orderLate: false, payment: true };
+    const next = {
+      orderReady: false,
+      orderCreated: true,
+      orderLate: false,
+      callStaff: true,
+      billRequested: false,
+      reservationCreated: true,
+    };
     await repository.savePrefs(next);
     await expect(repository.getPrefs()).resolves.toEqual({ ok: true, value: next });
   });
 
   it('rejects a response that breaks the contract', async () => {
     const repository = await setup();
-    server.use(http.get('*/me/notification-prefs', () => HttpResponse.json({ orderReady: 'yes' })));
+    server.use(
+      http.get('*/me/notification-prefs', () =>
+        HttpResponse.json({ items: [{ type: 'ORDER_READY' }] }),
+      ),
+    );
     const result = await repository.getPrefs();
     expect(result).toEqual({
       ok: false,

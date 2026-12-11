@@ -14,7 +14,7 @@ describe('menu (mock API)', () => {
     const categories = await menu.getCategories();
     expect(categories.ok && categories.value[0]).toMatchObject({ id: 'starters' });
 
-    const page = await menu.getDishes({ categoryId: 'mains' }, 1);
+    const page = await menu.getDishes({ categoryId: 'mains' }, null);
     expect(page.ok).toBe(true);
     if (!page.ok) return;
     expect(page.value.items.length).toBeGreaterThan(0);

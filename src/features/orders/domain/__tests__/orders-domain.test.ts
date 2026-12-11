@@ -179,7 +179,7 @@ describe('use cases', () => {
     const res = await createOrdersUseCases(repository).apply(order({ status: 'ready' }), 'accept');
     expect(res).toMatchObject({
       ok: false,
-      error: { kind: 'conflict', code: 'INVALID_TRANSITION' },
+      error: { kind: 'conflict', code: 'ORDER_INVALID_TRANSITION' },
     });
     expect(apply).not.toHaveBeenCalled();
   });

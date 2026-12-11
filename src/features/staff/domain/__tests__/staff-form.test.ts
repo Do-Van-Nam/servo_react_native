@@ -14,6 +14,7 @@ import {
 
 const valid = {
   name: 'Trần Văn Bình',
+  email: ' Binh@Servo.vn ',
   phone: '0912 345 678',
   role: 'chef' as Role,
   shift: 'evening' as const,
@@ -36,15 +37,21 @@ describe('staff form validation', () => {
     expect(issues('edit', { ...valid, phone: '' })).toEqual({ phone: 'required' });
   });
 
+  it('requires a valid email', () => {
+    expect(issues('edit', { ...valid, email: '' })).toEqual({ email: 'required' });
+    expect(issues('edit', { ...valid, email: 'binh@' })).toEqual({ email: 'email' });
+  });
+
   it('asks for a 4-digit PIN only when creating', () => {
     expect(issues('create', { ...valid, pin: '12' })).toEqual({ pin: 'pin' });
     expect(issues('edit', { ...valid, pin: '' })).toEqual({});
   });
 
-  it('normalizes the phone and sends the PIN only on create', () => {
+  it('normalizes the email and phone and sends the PIN only on create', () => {
     const values = { ...valid, pin: '4321' };
     expect(formToDraft(values, 'create')).toEqual({
       name: 'Trần Văn Bình',
+      email: 'binh@servo.vn',
       phone: '0912345678',
       role: 'chef',
       shift: 'evening',
@@ -59,7 +66,13 @@ describe('staff form validation', () => {
 });
 
 describe('staff use cases', () => {
-  const draft: StaffDraft = { name: 'A', phone: '0900000000', role: 'waiter', shift: 'morning' };
+  const draft: StaffDraft = {
+    name: 'A',
+    email: 'a@servo.vn',
+    phone: '0900000000',
+    role: 'waiter',
+    shift: 'morning',
+  };
   const repository: jest.Mocked<StaffRepository> = {
     list: jest.fn(),
     get: jest.fn(),

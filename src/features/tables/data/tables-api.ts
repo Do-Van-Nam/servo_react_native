@@ -13,8 +13,8 @@ export const createTablesApi = (http: HttpClient) => ({
   update: (id: string, body: TableInputDto) =>
     http.patch(path(id), body, { schema: TableDtoSchema }),
   remove: (id: string) => http.delete(path(id), { schema: z.unknown() }),
-  requestBill: (id: string) =>
-    http.post(`${path(id)}/request-bill`, {}, { schema: TableDtoSchema }),
+  /** Answers with the table's bill, which this feature does not read. */
+  requestBill: (id: string) => http.post(`${path(id)}/request-bill`, {}, { schema: z.unknown() }),
 });
 
 export type TablesApi = ReturnType<typeof createTablesApi>;

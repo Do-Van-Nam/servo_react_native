@@ -21,6 +21,8 @@ export interface SessionManager extends TokenProvider {
   signIn(tokens: TokenPair, user: SessionUser): Promise<void>;
   signOut(reason?: 'user' | 'expired'): Promise<void>;
   onSignOut(listener: SignOutListener): () => void;
+  /** The stored refresh token (sent to `POST /auth/logout` so the server revokes it). */
+  getRefreshToken(): Promise<string | null>;
 }
 
 export interface SessionManagerDeps {
@@ -68,6 +70,7 @@ export const createSessionManager = (deps: SessionManagerDeps): SessionManager =
       return () => void listeners.delete(listener);
     },
     getAccessToken: () => deps.tokenStore.getAccessToken(),
+    getRefreshToken: () => deps.tokenStore.getRefreshToken(),
     async refresh() {
       const refreshToken = await deps.tokenStore.getRefreshToken();
       if (!refreshToken) return null;

@@ -70,7 +70,6 @@ describe('billing use cases', () => {
     requestBill: jest.fn(),
     pay: jest.fn(async (_tableId: string, _method: PaymentMethod) => ok(receipt)),
     getReceipt: jest.fn(),
-    printReceipt: jest.fn(),
     sendReceipt: jest.fn(),
   };
   const billing = createBillingUseCases(repository);

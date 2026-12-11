@@ -20,7 +20,7 @@ export interface AppError {
   readonly message: string;
   /** HTTP status when the error came from a response. */
   readonly status?: number;
-  /** Machine-readable code from the backend, e.g. `PIN_INVALID`. */
+  /** Machine-readable code from the backend, e.g. `INVALID_CREDENTIALS`. */
   readonly code?: string;
   /** Field-level errors (validation) keyed by field name. */
   readonly fieldErrors?: Readonly<Record<string, string>>;

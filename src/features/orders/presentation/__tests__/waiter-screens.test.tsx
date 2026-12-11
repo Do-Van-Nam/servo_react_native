@@ -105,8 +105,8 @@ describe('OrderScreen (W2)', () => {
 
     await fireEvent.press(screen.getByTestId('cart-send'));
 
-    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/waiter/orders?highlight=o1049'));
-    expect(toastTitle()).toBe(to('sent', { number: '#1049' }));
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/waiter/orders?highlight=o1047'));
+    expect(toastTitle()).toBe(to('sent', { number: '#1047' }));
     expect(useCartStore.getState().carts.t1).toBeUndefined();
   });
 
@@ -149,7 +149,10 @@ describe('OrderStatusScreen (W3)', () => {
   it('rolls back when serving fails', async () => {
     server.use(
       http.post('*/orders/:id/serve', () =>
-        HttpResponse.json({ code: 'INVALID_TRANSITION', message: 'x' }, { status: 409 }),
+        HttpResponse.json(
+          { title: 'Conflict', status: 409, code: 'ORDER_INVALID_TRANSITION' },
+          { status: 409 },
+        ),
       ),
     );
     await renderWithProviders(<OrderStatusScreen />, { container: await waiter() });
@@ -159,7 +162,7 @@ describe('OrderStatusScreen (W3)', () => {
   });
 
   it('shows the empty state', async () => {
-    server.use(http.get('*/orders', () => HttpResponse.json({ items: [] })));
+    server.use(http.get('*/orders', () => HttpResponse.json({ items: [], nextCursor: null })));
     await renderWithProviders(<OrderStatusScreen />, { container: await waiter() });
     expect(await screen.findByTestId('orders-empty')).toBeOnTheScreen();
   });

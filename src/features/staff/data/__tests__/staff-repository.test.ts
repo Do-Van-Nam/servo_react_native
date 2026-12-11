@@ -24,6 +24,7 @@ describe('staff (mock API)', () => {
     const { staff, me } = await setup();
     const created = await staff.save(undefined, {
       name: 'Phạm Minh Châu',
+      email: 'chau@servo.vn',
       phone: '0911222333',
       role: 'waiter',
       shift: 'morning',
@@ -47,13 +48,20 @@ describe('staff (mock API)', () => {
     server.use(
       http.post('*/staff', () =>
         HttpResponse.json(
-          { code: 'VALIDATION', fieldErrors: { phone: 'duplicate' } },
-          { status: 422 },
+          {
+            type: 'about:blank',
+            title: 'Validation failed',
+            status: 400,
+            code: 'VALIDATION_FAILED',
+            errors: [{ path: 'phone', message: 'duplicate', code: 'custom' }],
+          },
+          { status: 400 },
         ),
       ),
     );
     const res = await staff.save(undefined, {
       name: 'X',
+      email: 'x@servo.vn',
       phone: '0903118274',
       role: 'chef',
       shift: 'morning',

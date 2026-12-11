@@ -1,3 +1,6 @@
+// Must stay first: MSW reads these globals while its modules load.
+import './polyfills';
+
 import { setupServer } from 'msw/native';
 
 import { env } from '@/core/config/env';

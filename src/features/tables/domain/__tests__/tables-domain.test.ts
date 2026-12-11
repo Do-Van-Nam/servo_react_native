@@ -57,7 +57,7 @@ describe('tables use cases', () => {
     create: jest.fn(async (_input: TableInput) => ok(saved)),
     update: jest.fn(async (_id: string, _input: TableInput) => ok(saved)),
     remove: jest.fn(async (_id: string) => ok(undefined)),
-    requestBill: jest.fn(async (_id: string) => ok(saved)),
+    requestBill: jest.fn(async (_id: string) => ok(undefined)),
   };
   const tables = createTablesUseCases(repository);
 

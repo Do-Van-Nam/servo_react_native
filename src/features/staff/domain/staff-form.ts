@@ -15,6 +15,12 @@ const digits = (value: string) => value.replace(/[\s.]/g, '');
 
 const base = {
   name: z.string().trim().min(1, 'required').max(NAME_MAX, 'tooLong'),
+  email: z
+    .string()
+    .trim()
+    .min(1, 'required')
+    // Empty input is already reported as `required`.
+    .refine((v) => v === '' || z.email().safeParse(v).success, 'email'),
   phone: z
     .string()
     .trim()
@@ -39,6 +45,7 @@ export type StaffFormValues = z.input<ReturnType<typeof staffFormSchema>>;
 
 export const emptyStaffForm = (): StaffFormValues => ({
   name: '',
+  email: '',
   phone: '',
   role: 'waiter',
   shift: 'morning',
@@ -47,6 +54,7 @@ export const emptyStaffForm = (): StaffFormValues => ({
 
 export const staffToForm = (staff: Staff): StaffFormValues => ({
   name: staff.name,
+  email: staff.email,
   phone: staff.phone,
   role: staff.role,
   shift: staff.shift,
@@ -56,6 +64,7 @@ export const staffToForm = (staff: Staff): StaffFormValues => ({
 /** Normalizes validated form values into the draft sent to the backend. */
 export const formToDraft = (values: StaffFormValues, mode: 'create' | 'edit'): StaffDraft => ({
   name: values.name.trim(),
+  email: values.email.trim().toLowerCase(),
   phone: digits(values.phone),
   role: values.role,
   shift: values.shift,

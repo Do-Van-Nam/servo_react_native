@@ -32,8 +32,8 @@ describe('menu entities', () => {
   });
 
   it('knows when more pages exist', () => {
-    expect(hasNextPage({ items: [], page: 1, limit: 20, total: 21 })).toBe(true);
-    expect(hasNextPage({ items: [], page: 2, limit: 20, total: 40 })).toBe(false);
+    expect(hasNextPage({ items: [], nextCursor: 'd205' })).toBe(true);
+    expect(hasNextPage({ items: [], nextCursor: null })).toBe(false);
   });
 });
 
@@ -57,8 +57,9 @@ describe('dish form', () => {
 describe('menu use cases', () => {
   const repository: jest.Mocked<MenuRepository> = {
     getCategories: jest.fn(),
-    getDishes: jest.fn(async (filter: { inStock?: boolean }, page: number, limit: number) =>
-      ok({ items: [], page, limit, total: filter.inStock === false ? 2 : 12 }),
+    getDishes: jest.fn(),
+    countDishes: jest.fn(async (filter: { inStock?: boolean }) =>
+      ok(filter.inStock === false ? 2 : 12),
     ),
     getDish: jest.fn(),
     createDish: jest.fn(async (_draft: DishDraft) => ok(dish)),
@@ -76,7 +77,7 @@ describe('menu use cases', () => {
 
   it('reports the first failure of the counts', async () => {
     const failure = appError('network', 'offline');
-    repository.getDishes.mockResolvedValueOnce(err(failure));
+    repository.countDishes.mockResolvedValueOnce(err(failure));
     await expect(menu.getStats()).resolves.toEqual(err(failure));
   });
 

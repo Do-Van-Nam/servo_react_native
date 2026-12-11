@@ -98,7 +98,7 @@ function TableForm({ table }: { table?: Table }) {
           router.back();
         },
         onError: (error) => {
-          if (error.code === 'TABLE_EXISTS' || error.fieldErrors?.name) {
+          if (error.code === 'TABLE_NAME_TAKEN') {
             setError('name', { message: 'duplicateTable' }, { shouldFocus: true });
           } else {
             toast.error(errorMessage(error));

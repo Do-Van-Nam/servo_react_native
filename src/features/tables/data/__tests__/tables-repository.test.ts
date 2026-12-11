@@ -39,7 +39,7 @@ describe('tables (mock API)', () => {
     const res = await container.tables.save(undefined, { name: 'b01', seats: 2, zone: 'indoor' });
     expect(res).toMatchObject({
       ok: false,
-      error: { kind: 'conflict', code: 'TABLE_EXISTS', fieldErrors: { name: 'duplicate' } },
+      error: { kind: 'conflict', code: 'TABLE_NAME_TAKEN' },
     });
   });
 
@@ -47,7 +47,10 @@ describe('tables (mock API)', () => {
     const container = createTestContainer();
     await signInAs(container.infra, 'manager');
     const res = await container.tables.remove('t2');
-    expect(res).toMatchObject({ ok: false, error: { code: 'TABLE_BUSY' } });
+    expect(res).toMatchObject({
+      ok: false,
+      error: { kind: 'conflict', code: 'TABLE_HAS_OPEN_ORDERS' },
+    });
   });
 
   it('moves a serving table to awaiting payment', async () => {

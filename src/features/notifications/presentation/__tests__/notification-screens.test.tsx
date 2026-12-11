@@ -36,7 +36,7 @@ describe('NotificationSettingsScreen', () => {
 
     const late = await screen.findByTestId('pref-orderLate');
     expect(screen.getByTestId('pref-orderCreated')).toBeOnTheScreen();
-    expect(screen.queryByTestId('pref-payment')).toBeNull();
+    expect(screen.queryByTestId('pref-reservationCreated')).toBeNull();
 
     await fireEvent(late, 'valueChange', false);
 
@@ -75,7 +75,7 @@ describe('NotificationSettingsScreen', () => {
     expect(await screen.findByText(i18n.t('server', { ns: 'errors' }))).toBeOnTheScreen();
     server.resetHandlers();
     await fireEvent.press(screen.getByText(i18n.t('retry')));
-    expect(await screen.findByTestId('pref-payment')).toBeOnTheScreen();
+    expect(await screen.findByTestId('pref-reservationCreated')).toBeOnTheScreen();
   });
 
   it('asks for the OS permission from the status row', async () => {

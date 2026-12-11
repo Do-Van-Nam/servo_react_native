@@ -91,7 +91,15 @@ describe('PinScreen', () => {
   it('locks the pad with a countdown when the role is locked', async () => {
     server.use(
       http.post('*/auth/pin-login', () =>
-        HttpResponse.json({ code: 'PIN_LOCKED', retryAfterSeconds: 25 }, { status: 429 }),
+        HttpResponse.json(
+          {
+            type: 'urn:servo:problem:rate-limited',
+            title: 'Too Many Requests',
+            status: 429,
+            code: 'RATE_LIMITED',
+          },
+          { status: 429, headers: { 'Retry-After': '25' } },
+        ),
       ),
     );
     await renderWithProviders(<PinScreen />);

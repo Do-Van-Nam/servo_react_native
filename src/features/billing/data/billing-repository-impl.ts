@@ -12,6 +12,5 @@ export const createBillingRepository = (api: BillingApi): BillingRepository => (
   requestBill: async (tableId) => mapResult(await api.requestBill(tableId), toVoid),
   pay: async (tableId, method) => mapResult(await api.pay(tableId, method), toReceipt),
   getReceipt: async (paymentId) => mapResult(await api.getPayment(paymentId), toReceipt),
-  printReceipt: async (paymentId) => mapResult(await api.print(paymentId), toVoid),
-  sendReceipt: async (paymentId) => mapResult(await api.send(paymentId), toVoid),
+  sendReceipt: async (paymentId, email) => mapResult(await api.send(paymentId, email), toVoid),
 });

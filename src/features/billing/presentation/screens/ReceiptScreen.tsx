@@ -1,4 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
@@ -7,16 +8,15 @@ import { useErrorMessage } from '@/core/error';
 import { useLanguage } from '@/core/i18n';
 import { navigation, PATHS } from '@/core/navigation';
 import { formatMoney } from '@/core/utils';
-import { Button, Card, ErrorView, Icon, Screen, Skeleton, Text } from '@/design-system';
+import { Button, Card, ErrorView, Icon, Screen, Skeleton, Text, TextField } from '@/design-system';
 import { ScreenHeader } from '@/shared';
 
-import { useReceipt, useReceiptAction } from '../hooks/use-billing';
-
-import type { Receipt } from '../../domain';
+import { isReceiptEmail, type Receipt } from '../../domain';
+import { useReceipt, useSendReceipt } from '../hooks/use-billing';
 
 const SKELETON_HEIGHTS = [24, 120, 56] as const;
 
-/** W5 — payment receipt: invoice no., method, amount; print / send / back to the floor map. */
+/** W5 — payment receipt: invoice no., method, amount; email it / back to the floor map. */
 export function ReceiptScreen() {
   const { t } = useTranslation('billing');
   const { t: tc } = useTranslation();
@@ -68,8 +68,19 @@ function ReceiptBody({ receipt }: { receipt: Receipt }) {
   const { t } = useTranslation('billing');
   const { theme } = useUnistyles();
   const language = useLanguage();
-  const print = useReceiptAction('print');
-  const send = useReceiptAction('send');
+  const { t: tv } = useTranslation('validation');
+  const send = useSendReceipt();
+  const [emailOpen, setEmailOpen] = useState(false);
+  const [email, setEmail] = useState('');
+  const [emailError, setEmailError] = useState<string | undefined>();
+  const submitEmail = () => {
+    if (!isReceiptEmail(email)) {
+      setEmailError(tv('email'));
+      return;
+    }
+    setEmailError(undefined);
+    send.mutate({ paymentId: receipt.paymentId, email }, { onSuccess: () => setEmailOpen(false) });
+  };
   return (
     <View style={styles.body}>
       <View style={styles.tick} accessible={false}>
@@ -100,23 +111,40 @@ function ReceiptBody({ receipt }: { receipt: Receipt }) {
       </Card>
 
       <View style={styles.actions}>
-        <Button
-          label={t('print')}
-          size="lg"
-          fullWidth
-          loading={print.isPending}
-          onPress={() => print.mutate(receipt.paymentId)}
-          testID="receipt-print"
-        />
-        <Button
-          label={t('sendInvoice')}
-          variant="secondary"
-          size="lg"
-          fullWidth
-          loading={send.isPending}
-          onPress={() => send.mutate(receipt.paymentId)}
-          testID="receipt-send"
-        />
+        {emailOpen ? (
+          <View style={styles.emailForm}>
+            <TextField
+              label={t('emailLabel')}
+              value={email}
+              onChangeText={setEmail}
+              placeholder={t('emailPlaceholder')}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoComplete="email"
+              autoFocus
+              returnKeyType="send"
+              onSubmitEditing={submitEmail}
+              error={emailError}
+              testID="receipt-email"
+            />
+            <Button
+              label={t('send')}
+              size="lg"
+              fullWidth
+              loading={send.isPending}
+              onPress={submitEmail}
+              testID="receipt-send-submit"
+            />
+          </View>
+        ) : (
+          <Button
+            label={t('sendInvoice')}
+            size="lg"
+            fullWidth
+            onPress={() => setEmailOpen(true)}
+            testID="receipt-send"
+          />
+        )}
         <Button
           label={t('backToTables')}
           variant="outline"
@@ -166,4 +194,5 @@ const styles = StyleSheet.create((theme) => ({
   },
   collected: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   actions: { gap: theme.space[10] },
+  emailForm: { gap: theme.space[10] },
 }));

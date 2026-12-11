@@ -1,4 +1,4 @@
-import { appError, err, type AppError, type Result } from '@/core/types';
+import { appError, err, mapResult, type AppError, type Result } from '@/core/types';
 
 import { canRequestBill, type Table, type TableInput } from './table';
 
@@ -28,6 +28,10 @@ export const createTablesUseCases = (repository: TablesRepository): TablesUseCas
         }),
       );
     }
-    return repository.requestBill(table.id);
+    // The API moves the table to BILLING and answers with the bill.
+    return mapResult(await repository.requestBill(table.id), (): Table => ({
+      ...table,
+      status: 'billing',
+    }));
   },
 });

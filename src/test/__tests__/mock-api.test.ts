@@ -1,14 +1,16 @@
 import { z } from 'zod';
 
-import { SessionUserSchema, TokenPairSchema } from '@/core/auth';
-import { isOk } from '@/core/types';
+import { TokenPairSchema } from '@/core/auth';
+import { API_ROLES, isOk, SHIFT_HOURS } from '@/core/types';
 
 import { createTestInfrastructure } from '../infrastructure';
 import { setupMockServer } from '../msw-lifecycle';
 
 setupMockServer();
 
-const LoginSchema = TokenPairSchema.extend({ user: SessionUserSchema });
+const LoginSchema = TokenPairSchema.extend({
+  user: z.object({ id: z.string(), name: z.string(), role: z.enum(API_ROLES) }),
+});
 const TablesSchema = z.object({ items: z.array(z.object({ id: z.string(), name: z.string() })) });
 
 describe('test harness against the mock API', () => {
@@ -16,7 +18,7 @@ describe('test harness against the mock API', () => {
     const infra = createTestInfrastructure();
     const login = await infra.http.post(
       '/auth/pin-login',
-      { role: 'waiter', pin: '1234' },
+      { role: 'WAITER', pin: '1234' },
       {
         schema: LoginSchema,
         skipAuth: true,
@@ -24,8 +26,18 @@ describe('test harness against the mock API', () => {
     );
     expect(isOk(login)).toBe(true);
     if (!isOk(login)) return;
-    const { user, ...tokens } = login.value;
-    await infra.session.signIn(tokens, user);
+    const { user, accessToken, refreshToken } = login.value;
+    expect(user.role).toBe('WAITER');
+    await infra.session.signIn(
+      { accessToken, refreshToken },
+      {
+        id: user.id,
+        name: user.name,
+        role: 'waiter',
+        shift: 'afternoon',
+        shiftHours: SHIFT_HOURS.afternoon,
+      },
+    );
 
     const tables = await infra.http.get('/tables', { schema: TablesSchema });
     expect(isOk(tables) && tables.value.items).toHaveLength(9);
@@ -35,7 +47,7 @@ describe('test harness against the mock API', () => {
     const infra = createTestInfrastructure();
     const login = await infra.http.post(
       '/auth/pin-login',
-      { role: 'waiter', pin: '0000' },
+      { role: 'WAITER', pin: '0000' },
       {
         schema: LoginSchema,
         skipAuth: true,
@@ -43,7 +55,7 @@ describe('test harness against the mock API', () => {
     );
     expect(login).toEqual({
       ok: false,
-      error: expect.objectContaining({ kind: 'unauthorized', code: 'PIN_INVALID' }),
+      error: expect.objectContaining({ kind: 'unauthorized', code: 'INVALID_CREDENTIALS' }),
     });
   });
 

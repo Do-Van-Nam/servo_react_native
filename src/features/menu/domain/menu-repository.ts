@@ -4,7 +4,14 @@ import type { Category, Dish, DishDraft, DishFilter, Page } from './menu';
 
 export interface MenuRepository {
   getCategories(): Promise<Result<readonly Category[], AppError>>;
-  getDishes(filter: DishFilter, page: number, limit: number): Promise<Result<Page<Dish>, AppError>>;
+  /** `cursor` null = first page. */
+  getDishes(
+    filter: DishFilter,
+    cursor: string | null,
+    limit: number,
+  ): Promise<Result<Page<Dish>, AppError>>;
+  /** Number of dishes matching the filter (the API has no total: walks every page). */
+  countDishes(filter: DishFilter): Promise<Result<number, AppError>>;
   getDish(id: string): Promise<Result<Dish, AppError>>;
   createDish(draft: DishDraft): Promise<Result<Dish, AppError>>;
   updateDish(id: string, draft: DishDraft): Promise<Result<Dish, AppError>>;

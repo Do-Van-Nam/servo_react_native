@@ -7,5 +7,5 @@ export interface TablesRepository {
   create(input: TableInput): Promise<Result<Table, AppError>>;
   update(id: string, input: TableInput): Promise<Result<Table, AppError>>;
   remove(id: string): Promise<Result<void, AppError>>;
-  requestBill(id: string): Promise<Result<Table, AppError>>;
+  requestBill(id: string): Promise<Result<void, AppError>>;
 }

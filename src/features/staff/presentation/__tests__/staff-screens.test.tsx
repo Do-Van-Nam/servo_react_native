@@ -90,9 +90,7 @@ describe('StaffListScreen', () => {
 
   it('shows the empty state', async () => {
     const container = await asManager();
-    server.use(
-      http.get('*/staff', () => HttpResponse.json({ items: [], page: 1, limit: 20, total: 0 })),
-    );
+    server.use(http.get('*/staff', () => HttpResponse.json({ items: [], nextCursor: null })));
     await renderWithProviders(<StaffListScreen />, { container });
     expect(await screen.findByText(ts('empty'))).toBeOnTheScreen();
   });
@@ -105,11 +103,14 @@ describe('StaffFormScreen', () => {
 
     expect(screen.getByText(ts('addTitle'))).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId('staff-name'), 'Phạm Minh Châu');
+    await fireEvent.changeText(screen.getByTestId('staff-email'), 'chau@');
     await fireEvent.changeText(screen.getByTestId('staff-phone'), '0911');
     await fireEvent.press(screen.getByTestId('form-save'));
     expect(await screen.findByText(tv('phone'))).toBeOnTheScreen();
+    expect(screen.getByText(tv('email'))).toBeOnTheScreen();
     expect(screen.getByText(tv('pin'))).toBeOnTheScreen();
 
+    await fireEvent.changeText(screen.getByTestId('staff-email'), 'Chau@Servo.vn');
     await fireEvent.changeText(screen.getByTestId('staff-phone'), '0911 222 333');
     await fireEvent.changeText(screen.getByTestId('staff-pin'), '5678');
     await fireEvent.press(screen.getByTestId('staff-role-chef'));
@@ -146,17 +147,23 @@ describe('StaffFormScreen', () => {
     server.use(
       http.patch('*/staff/:id', () =>
         HttpResponse.json(
-          { code: 'CONFLICT', fieldErrors: { phone: 'duplicate' } },
+          {
+            type: 'about:blank',
+            title: 'Conflict',
+            status: 409,
+            code: 'EMAIL_TAKEN',
+            detail: 'Email already in use',
+          },
           { status: 409 },
         ),
       ),
     );
     await renderWithProviders(<StaffFormScreen />, { container });
 
-    await fireEvent.changeText(await screen.findByTestId('staff-phone'), '0903000000');
+    await fireEvent.changeText(await screen.findByTestId('staff-email'), 'khoa@servo.vn');
     await act(async () => fireEvent.press(screen.getByTestId('form-save')));
 
-    expect(await screen.findByText(ts('duplicatePhone'))).toBeOnTheScreen();
+    expect(await screen.findByText(ts('duplicateEmail'))).toBeOnTheScreen();
     expect(mockRouter.back).not.toHaveBeenCalled();
   });
 

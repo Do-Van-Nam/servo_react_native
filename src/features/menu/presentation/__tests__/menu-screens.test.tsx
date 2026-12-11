@@ -102,9 +102,7 @@ describe('MenuAdminScreen', () => {
   });
 
   it('shows an empty category with an add action', async () => {
-    server.use(
-      http.get('*/dishes', () => HttpResponse.json({ items: [], page: 1, limit: 20, total: 0 })),
-    );
+    server.use(http.get('*/dishes', () => HttpResponse.json({ items: [], nextCursor: null })));
     await renderAsManager(<MenuAdminScreen />);
     expect(await screen.findByText(tm('emptyCategory'))).toBeOnTheScreen();
   });
@@ -138,7 +136,7 @@ describe('DishFormScreen', () => {
 
     await waitFor(() => expect(mockRouter.back).toHaveBeenCalled());
     expect(useOverlayStore.getState().toast?.title).toBe(i18n.t('added'));
-    const page = await container.menu.getDishes({ categoryId: 'starters' }, 1);
+    const page = await container.menu.getDishes({ categoryId: 'starters' }, null);
     expect(page.ok && page.value.items.some((d) => d.nameVi === 'Gỏi cuốn')).toBe(true);
   });
 

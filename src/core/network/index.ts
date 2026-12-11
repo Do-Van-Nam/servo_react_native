@@ -8,4 +8,4 @@ export {
   type TokenProvider,
 } from './http-client';
 export { useIsOnline } from './network-status';
-export { listSchema, pageSchema } from './schemas';
+export { cursorPageSchema, listSchema, pageSchema } from './schemas';

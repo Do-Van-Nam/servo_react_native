@@ -4,8 +4,8 @@ import type { LocalizedName } from '@/core/types';
 export interface DashboardSummary {
   /** VND, integer. */
   readonly revenueToday: number;
-  /** Change vs. yesterday in percent; negative when revenue dropped. */
-  readonly revenueDeltaPct: number;
+  /** Change vs. yesterday in percent; negative when revenue dropped, null when yesterday was 0. */
+  readonly revenueDeltaPct: number | null;
   readonly orderCount: number;
   /** VND, integer. */
   readonly avgPerOrder: number;

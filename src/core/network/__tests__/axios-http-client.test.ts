@@ -114,12 +114,23 @@ describe('createAxiosHttpClient', () => {
     expect(!post.ok && post.error.kind).toBe('server');
   });
 
-  it('maps validation errors with field details', async () => {
+  it('maps a Problem Details validation error with field details', async () => {
     server.use(
       http.post(`${BASE}/staff`, () =>
         HttpResponse.json(
-          { code: 'VALIDATION', message: 'bad', fieldErrors: { phone: 'invalid' } },
-          { status: 422 },
+          {
+            type: 'urn:servo:problem:validation-failed',
+            title: 'Bad Request',
+            status: 400,
+            detail: 'Request validation failed',
+            code: 'VALIDATION_FAILED',
+            errors: [
+              { path: 'phone', message: 'invalid_phone', code: 'custom' },
+              { path: 'phone', message: 'second message is ignored' },
+              { path: '', message: 'form-level errors have no field' },
+            ],
+          },
+          { status: 400 },
         ),
       ),
     );
@@ -127,28 +138,34 @@ describe('createAxiosHttpClient', () => {
     const res = await client.post('/staff', {}, { schema: Item });
     expect(res).toMatchObject({
       ok: false,
-      error: { kind: 'validation', status: 422, fieldErrors: { phone: 'invalid' } },
+      error: {
+        kind: 'validation',
+        status: 400,
+        code: 'VALIDATION_FAILED',
+        message: 'Request validation failed',
+        fieldErrors: { phone: 'invalid_phone' },
+      },
     });
   });
 
-  it('maps 429 to rateLimited with the retry hint from the body or the header', async () => {
+  it('maps 429 to rateLimited with the Retry-After hint', async () => {
     server.use(
-      http.post(`${BASE}/body`, () =>
-        HttpResponse.json({ code: 'PIN_LOCKED', retryAfterSeconds: 12 }, { status: 429 }),
-      ),
-      http.post(
-        `${BASE}/header`,
-        () => new HttpResponse(null, { status: 429, headers: { 'Retry-After': '7' } }),
+      http.post(`${BASE}/limited`, () =>
+        HttpResponse.json(
+          {
+            type: 'urn:servo:problem:rate-limited',
+            title: 'Too Many Requests',
+            status: 429,
+            code: 'RATE_LIMITED',
+          },
+          { status: 429, headers: { 'Retry-After': '7' } },
+        ),
       ),
     );
     const { client } = setup();
-    expect(await client.post('/body', {}, { schema: Item })).toMatchObject({
+    expect(await client.post('/limited', {}, { schema: Item })).toMatchObject({
       ok: false,
-      error: { kind: 'rateLimited', code: 'PIN_LOCKED', retryAfterSeconds: 12 },
-    });
-    expect(await client.post('/header', {}, { schema: Item })).toMatchObject({
-      ok: false,
-      error: { kind: 'rateLimited', retryAfterSeconds: 7 },
+      error: { kind: 'rateLimited', code: 'RATE_LIMITED', retryAfterSeconds: 7 },
     });
   });
 

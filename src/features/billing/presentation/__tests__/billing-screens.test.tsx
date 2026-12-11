@@ -32,6 +32,7 @@ setupMockServer();
 
 const tb = i18n.getFixedT(null, 'billing');
 const tc = i18n.getFixedT(null, 'common');
+const tv = i18n.getFixedT(null, 'validation');
 
 const signedInContainer = async () => {
   const container = createTestContainer();
@@ -69,7 +70,7 @@ describe('BillScreen (W4)', () => {
     await waitFor(() =>
       expect(navigate).toHaveBeenCalledWith(expect.stringMatching(/^\/waiter\/bill\/receipt\//)),
     );
-    expect(db.tables.find((t) => t.id === 't3')?.status).toBe('free');
+    expect(db.tables.find((t) => t.id === 't3')?.status).toBe('FREE');
   });
 
   it('marks a serving table opened from a link as awaiting payment (G4)', async () => {
@@ -78,7 +79,7 @@ describe('BillScreen (W4)', () => {
     await renderWithProviders(<BillScreen />, { container });
 
     expect(await screen.findByText(tb('title', { name: 'B02' }))).toBeOnTheScreen();
-    await waitFor(() => expect(db.tables.find((t) => t.id === 't2')?.status).toBe('billing'));
+    await waitFor(() => expect(db.tables.find((t) => t.id === 't2')?.status).toBe('BILLING'));
   });
 
   it('switches table from the chips and resets the chosen method', async () => {
@@ -95,7 +96,7 @@ describe('BillScreen (W4)', () => {
 
   it('shows an empty state when no table has anything to pay', async () => {
     db.tables.forEach((t) => {
-      t.status = 'free';
+      t.status = 'FREE';
     });
     const container = await signedInContainer();
     await renderWithProviders(<BillScreen />, { container });
@@ -130,7 +131,7 @@ describe('BillScreen (W4)', () => {
 
     expect(await screen.findByText(i18n.t('server', { ns: 'errors' }))).toBeOnTheScreen();
     expect(navigate).not.toHaveBeenCalled();
-    expect(db.tables.find((t) => t.id === 't3')?.status).toBe('billing');
+    expect(db.tables.find((t) => t.id === 't3')?.status).toBe('BILLING');
   });
 });
 
@@ -145,7 +146,7 @@ describe('ReceiptScreen (W5)', () => {
     return { container, receipt: paid.value };
   };
 
-  it('shows the invoice and confirms print / send with a toast', async () => {
+  it('shows the invoice and emails it to the guest', async () => {
     const { container, receipt } = await paidReceipt();
     await renderWithProviders(<ReceiptScreen />, { container });
 
@@ -154,11 +155,15 @@ describe('ReceiptScreen (W5)', () => {
     expect(screen.getByTestId('receipt-total')).toHaveTextContent(formatMoney(receipt.total, 'en'));
     expect(screen.getByText(tb('paidSub', { name: 'B03' }))).toBeOnTheScreen();
 
-    await fireEvent.press(screen.getByTestId('receipt-print'));
-    expect(await screen.findByText(tb('printing'))).toBeOnTheScreen();
-
     await fireEvent.press(screen.getByTestId('receipt-send'));
+    await fireEvent.changeText(screen.getByTestId('receipt-email'), 'not-an-email');
+    await fireEvent.press(screen.getByTestId('receipt-send-submit'));
+    expect(await screen.findByText(tv('email'))).toBeOnTheScreen();
+
+    await fireEvent.changeText(screen.getByTestId('receipt-email'), 'guest@example.com');
+    await fireEvent.press(screen.getByTestId('receipt-send-submit'));
     expect(await screen.findByText(tb('sent'))).toBeOnTheScreen();
+    expect(screen.queryByTestId('receipt-email')).toBeNull();
 
     await fireEvent.press(screen.getByTestId('receipt-back-to-tables'));
     expect(navigate).toHaveBeenCalledWith('/waiter/tables');

@@ -4,7 +4,7 @@ import { addDish } from '../../domain';
 
 setupMockServer();
 
-const signedIn = async (role: 'waiter' | 'chef') => {
+const signedIn = async (role: 'waiter' | 'chef' | 'manager') => {
   const container = createTestContainer();
   await signInAs(container.infra, role);
   return container;
@@ -38,7 +38,7 @@ describe('orders (mock API)', () => {
     const container = await signedIn('waiter');
     const cart = addDish([], { id: 'd101', nameVi: 'Nem', nameEn: 'Rolls', price: 65000 });
     const created = orThrow(await container.orders.placeOrder('t1', cart));
-    expect(created).toMatchObject({ number: '#1049', tableId: 't1', status: 'pending' });
+    expect(created).toMatchObject({ number: '#1047', tableId: 't1', status: 'pending' });
     const tables = orThrow(await container.tables.list());
     expect(tables.find((t) => t.id === 't1')?.status).toBe('serving');
   });
@@ -47,11 +47,12 @@ describe('orders (mock API)', () => {
     const container = await signedIn('waiter');
     const cart = addDish([], { id: 'd103', nameVi: 'Gỏi', nameEn: 'Salad', price: 95000 });
     const res = await container.orders.placeOrder('t1', cart);
-    expect(res).toMatchObject({ ok: false, error: { kind: 'conflict', code: 'OUT_OF_STOCK' } });
+    expect(res).toMatchObject({ ok: false, error: { kind: 'conflict', code: 'DISH_UNAVAILABLE' } });
   });
 
   it('accepts, completes and serves an order', async () => {
-    const container = await signedIn('chef');
+    // Serving is a floor action (waiter / manager); a manager may also run the kitchen steps.
+    const container = await signedIn('manager');
     const pending = orThrow(await container.orders.listActive()).find((o) => o.id === 'o1043');
     if (!pending) throw new Error('fixture has o1043 pending');
     const cooking = orThrow(await container.orders.apply(pending, 'accept'));
@@ -70,7 +71,7 @@ describe('orders (mock API)', () => {
     const res = await container.orders.apply({ id: 'o1042', status: 'pending' }, 'accept');
     expect(res).toMatchObject({
       ok: false,
-      error: { kind: 'conflict', code: 'INVALID_TRANSITION' },
+      error: { kind: 'conflict', code: 'ORDER_INVALID_TRANSITION' },
     });
   });
 

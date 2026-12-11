@@ -3,28 +3,38 @@ import { ZodError } from 'zod';
 
 import { appError, isAppError, type AppError } from '../types/app-error';
 
-/** Error body convention of the backend (and the mock API). */
+/**
+ * What the app reads from an error body. The backend answers with RFC 9457 Problem Details
+ * (`{ type, title, status, detail, code, errors: [{ path, message }] }`).
+ */
 interface ApiErrorBody {
   code?: string;
   message?: string;
   fieldErrors?: Record<string, string>;
-  retryAfterSeconds?: number;
 }
+
+/** `errors[]` of a 400 → `{ field: message }`; the first message of a field wins. */
+const readFieldErrors = (errors: unknown): Record<string, string> | undefined => {
+  if (!Array.isArray(errors)) return undefined;
+  const out: Record<string, string> = {};
+  for (const e of errors) {
+    if (typeof e !== 'object' || e === null) continue;
+    const { path, message } = e as Record<string, unknown>;
+    if (typeof path === 'string' && path && typeof message === 'string' && !(path in out)) {
+      out[path] = message;
+    }
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+};
 
 const readBody = (data: unknown): ApiErrorBody => {
   if (typeof data !== 'object' || data === null) return {};
   const d = data as Record<string, unknown>;
   return {
     code: typeof d.code === 'string' ? d.code : undefined,
-    message: typeof d.message === 'string' ? d.message : undefined,
-    fieldErrors:
-      typeof d.fieldErrors === 'object' && d.fieldErrors !== null
-        ? (d.fieldErrors as Record<string, string>)
-        : undefined,
-    retryAfterSeconds:
-      typeof d.retryAfterSeconds === 'number' && d.retryAfterSeconds >= 0
-        ? d.retryAfterSeconds
-        : undefined,
+    message:
+      typeof d.detail === 'string' ? d.detail : typeof d.title === 'string' ? d.title : undefined,
+    fieldErrors: readFieldErrors(d.errors),
   };
 };
 
@@ -66,9 +76,7 @@ export const toAppError = (error: unknown): AppError => {
     }
     const { status, data, headers } = error.response;
     const body = readBody(data);
-    const retryAfterSeconds =
-      body.retryAfterSeconds ??
-      retryAfterHeader((headers as Record<string, unknown>)['retry-after']);
+    const retryAfterSeconds = retryAfterHeader((headers as Record<string, unknown>)['retry-after']);
     return appError(statusToKind(status), body.message ?? error.message, {
       status,
       code: body.code,

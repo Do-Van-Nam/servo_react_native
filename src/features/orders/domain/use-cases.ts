@@ -33,7 +33,7 @@ export const createOrdersUseCases = (repository: OrdersRepository): OrdersUseCas
     if (!canApply(order, action)) {
       return err(
         appError('conflict', `Cannot ${action} an order that is ${order.status}`, {
-          code: 'INVALID_TRANSITION',
+          code: 'ORDER_INVALID_TRANSITION',
         }),
       );
     }

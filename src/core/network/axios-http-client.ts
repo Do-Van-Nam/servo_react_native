@@ -51,6 +51,8 @@ export const createAxiosHttpClient = (o: AxiosHttpClientOptions): HttpClient => 
   const ax = o.instance ?? createAxios({ baseURL: o.baseURL, timeout: o.timeoutMs });
   ax.defaults.baseURL = o.baseURL;
   ax.defaults.timeout = o.timeoutMs;
+  // Repeat array keys (`status=A&status=B`): what the API's query parser reads as an array.
+  ax.defaults.paramsSerializer = { indexes: null };
   const wait = o.delay ?? ((attempt: number) => sleep(backoffDelay(attempt)));
 
   let refreshing: Promise<string | null> | null = null;

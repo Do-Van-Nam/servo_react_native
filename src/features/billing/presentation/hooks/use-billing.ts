@@ -66,18 +66,15 @@ export const useReceipt = (paymentId: string | undefined) => {
   });
 };
 
-/** "In hóa đơn" / "Gửi hóa đơn": fire the request, confirm with a toast (G13). */
-export const useReceiptAction = (action: 'print' | 'send') => {
+/** "Gửi hóa đơn": emails the receipt, confirms with a toast (G13). */
+export const useSendReceipt = () => {
   const { billing } = useUseCases();
   const { t } = useTranslation('billing');
   const errorMessage = useErrorMessage();
   return useMutation({
-    mutationFn: (paymentId: string) =>
-      unwrap(action === 'print' ? billing.printReceipt(paymentId) : billing.sendReceipt(paymentId)),
-    onSuccess: () =>
-      action === 'print'
-        ? toast.success(t('printing'), t('printingSub'))
-        : toast.success(t('sent'), t('sentSub')),
+    mutationFn: ({ paymentId, email }: { paymentId: string; email: string }) =>
+      unwrap(billing.sendReceipt(paymentId, email)),
+    onSuccess: (_data, { email }) => toast.success(t('sent'), t('sentSub', { email })),
     onError: (error) => toast.error(errorMessage(error)),
   });
 };

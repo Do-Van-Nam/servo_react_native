@@ -1,7 +1,6 @@
-import type { Role } from '@/core/types';
+import type { Role, Shift } from '@/core/types';
 
-export const SHIFTS = ['morning', 'afternoon', 'evening', 'fullTime'] as const;
-export type Shift = (typeof SHIFTS)[number];
+export { SHIFTS, type Shift } from '@/core/types';
 
 /** Shifts offered by the form (design: morning / afternoon / evening). */
 export const FORM_SHIFTS = ['morning', 'afternoon', 'evening'] as const satisfies readonly Shift[];
@@ -9,7 +8,9 @@ export const FORM_SHIFTS = ['morning', 'afternoon', 'evening'] as const satisfie
 export interface Staff {
   readonly id: string;
   readonly name: string;
-  /** Vietnamese mobile number, digits only: "0903118274". */
+  /** Account email (unique). Staff sign in with a PIN; the email identifies the account. */
+  readonly email: string;
+  /** Vietnamese mobile number, digits only: "0903118274". Empty when not on file. */
   readonly phone: string;
   readonly role: Role;
   readonly shift: Shift;
@@ -25,6 +26,7 @@ export interface StaffPage {
 /** What the manager submits when creating or editing a staff member. */
 export interface StaffDraft {
   readonly name: string;
+  readonly email: string;
   readonly phone: string;
   readonly role: Role;
   readonly shift: Shift;

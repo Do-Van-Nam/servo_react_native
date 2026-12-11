@@ -8,6 +8,6 @@ export interface BillingRepository {
   requestBill(tableId: string): Promise<Result<void, AppError>>;
   pay(tableId: string, method: PaymentMethod): Promise<Result<Receipt, AppError>>;
   getReceipt(paymentId: string): Promise<Result<Receipt, AppError>>;
-  printReceipt(paymentId: string): Promise<Result<void, AppError>>;
-  sendReceipt(paymentId: string): Promise<Result<void, AppError>>;
+  /** Emails the receipt to the guest. */
+  sendReceipt(paymentId: string, email: string): Promise<Result<void, AppError>>;
 }

@@ -16,12 +16,14 @@ export type SignInFailure =
   | { readonly type: 'locked'; readonly retryAfterSeconds: number }
   | { readonly type: 'error'; readonly error: AppError };
 
-/** Lock length when the backend sends no retry hint (the mock API locks for 30 s). */
+/** Lock length when the backend sends no `Retry-After` hint. */
 export const DEFAULT_LOCK_SECONDS = 30;
 
 export const toSignInFailure = (error: AppError): SignInFailure => {
-  if (error.code === 'PIN_INVALID') return { type: 'invalidPin' };
-  if (error.code === 'PIN_LOCKED' || error.kind === 'rateLimited') {
+  // The API answers a wrong role/PIN pair with 401 INVALID_CREDENTIALS and throttles
+  // repeated attempts with 429 RATE_LIMITED + Retry-After.
+  if (error.code === 'INVALID_CREDENTIALS') return { type: 'invalidPin' };
+  if (error.kind === 'rateLimited') {
     return { type: 'locked', retryAfterSeconds: error.retryAfterSeconds ?? DEFAULT_LOCK_SECONDS };
   }
   return { type: 'error', error };

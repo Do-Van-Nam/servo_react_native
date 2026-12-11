@@ -10,5 +10,5 @@ export const createTablesRepository = (api: TablesApi): TablesRepository => ({
   create: async (input) => mapResult(await api.create(toTableInputDto(input)), toTable),
   update: async (id, input) => mapResult(await api.update(id, toTableInputDto(input)), toTable),
   remove: async (id) => mapResult(await api.remove(id), () => undefined),
-  requestBill: async (id) => mapResult(await api.requestBill(id), toTable),
+  requestBill: async (id) => mapResult(await api.requestBill(id), () => undefined),
 });

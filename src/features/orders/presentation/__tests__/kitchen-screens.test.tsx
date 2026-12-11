@@ -110,7 +110,7 @@ describe('ReadyOrdersScreen (C2)', () => {
   });
 
   it('shows the empty state', async () => {
-    server.use(http.get('*/orders', () => HttpResponse.json({ items: [] })));
+    server.use(http.get('*/orders', () => HttpResponse.json({ items: [], nextCursor: null })));
     await renderWithProviders(<ReadyOrdersScreen />, { container: await chef() });
     expect(await screen.findByTestId('ready-empty')).toBeOnTheScreen();
   });

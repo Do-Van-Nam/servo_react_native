@@ -13,7 +13,8 @@ export interface MenuStats {
 
 export interface MenuUseCases {
   getCategories(): Promise<Result<readonly Category[], AppError>>;
-  getDishes(filter: DishFilter, page: number): Promise<Result<Page<Dish>, AppError>>;
+  /** `cursor` null = first page. */
+  getDishes(filter: DishFilter, cursor: string | null): Promise<Result<Page<Dish>, AppError>>;
   getDish(id: string): Promise<Result<Dish, AppError>>;
   /** Counts for the menu header ("12 món · 2 hết hàng"). */
   getStats(): Promise<Result<MenuStats, AppError>>;
@@ -25,16 +26,15 @@ export interface MenuUseCases {
 
 export const createMenuUseCases = (repository: MenuRepository): MenuUseCases => ({
   getCategories: () => repository.getCategories(),
-  getDishes: (filter, page) => repository.getDishes(filter, page, DISH_PAGE_SIZE),
+  getDishes: (filter, cursor) => repository.getDishes(filter, cursor, DISH_PAGE_SIZE),
   getDish: (id) => repository.getDish(id),
   async getStats() {
-    // `limit = 1`: only the totals are needed.
     const [all, soldOut] = await Promise.all([
-      repository.getDishes({}, 1, 1),
-      repository.getDishes({ inStock: false }, 1, 1),
+      repository.countDishes({}),
+      repository.countDishes({ inStock: false }),
     ]);
     if (!all.ok) return all;
-    return mapResult(soldOut, (p) => ({ total: all.value.total, soldOut: p.total }));
+    return mapResult(soldOut, (count) => ({ total: all.value, soldOut: count }));
   },
   saveDish: (id, draft) =>
     id === undefined ? repository.createDish(draft) : repository.updateDish(id, draft),

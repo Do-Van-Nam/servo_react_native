@@ -86,14 +86,21 @@ function useStatCards(summary: DashboardSummary | undefined) {
   const { theme } = useUnistyles();
   const lang = useLanguage();
   if (!summary) return null;
-  const up = summary.revenueDeltaPct >= 0;
-  const pct = Math.abs(summary.revenueDeltaPct);
+  const delta = summary.revenueDeltaPct;
+  const up = delta === null || delta >= 0;
+  const pct = delta === null ? 0 : Math.abs(delta);
   return [
     <StatCard
       key="revenue"
       label={t('revenueToday')}
       value={formatMoney(summary.revenueToday, lang)}
-      delta={up ? t('revenueDelta', { pct }) : t('revenueDeltaDown', { pct })}
+      delta={
+        delta === null
+          ? undefined
+          : up
+            ? t('revenueDelta', { pct })
+            : t('revenueDeltaDown', { pct })
+      }
       deltaColor={up ? theme.colors.status.success.fg : theme.colors.status.danger.fg}
       testID="stat-revenue"
     />,

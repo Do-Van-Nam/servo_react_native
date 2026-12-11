@@ -2,6 +2,7 @@ export {
   canPay,
   computeTotals,
   isPaymentMethod,
+  isReceiptEmail,
   lineAmount,
   PAYMENT_METHODS,
   type Bill,

@@ -1,156 +1,194 @@
 /**
- * In-memory mock database seeded with the prototype's sample data.
- * Shapes mirror the API contract (camelCase JSON) documented in docs/DESIGN_ANALYSIS.md §5.
+ * In-memory mock database seeded with the prototype's sample data. Rows use the shapes and
+ * enums of the Servo API (servo-web `@servo/contracts`), so the handlers answer exactly what the
+ * real backend does.
  */
-export type Role = 'waiter' | 'chef' | 'manager';
-export type Shift = 'morning' | 'afternoon' | 'evening' | 'fullTime';
-export type Zone = 'indoor' | 'outdoor' | 'vip';
-export type TableStatus = 'free' | 'serving' | 'billing';
-export type OrderStatus = 'pending' | 'cooking' | 'ready' | 'served';
-export type NoteCode = 'notSpicy' | 'lessIce' | 'noOnion' | 'extraVeg' | 'serveFirst';
-export type PaymentMethod = 'cash' | 'transfer' | 'card' | 'ewallet';
+export type ApiRole = 'WAITER' | 'CHEF' | 'MANAGER' | 'ADMIN';
+export type ApiShift = 'MORNING' | 'AFTERNOON' | 'EVENING' | 'FULL_TIME';
+export type ApiZone = 'INDOOR' | 'OUTDOOR' | 'VIP';
+export type ApiTableStatus = 'FREE' | 'SERVING' | 'BILLING';
+export type ApiOrderStatus = 'PENDING' | 'COOKING' | 'READY' | 'SERVED' | 'CANCELLED';
+export type ApiPaymentMethod = 'CASH' | 'BANK_QR' | 'CARD' | 'EWALLET';
+export type ApiNotificationType =
+  | 'ORDER_CREATED'
+  | 'ORDER_READY'
+  | 'ORDER_LATE'
+  | 'TABLE_CALL_STAFF'
+  | 'TABLE_BILL_REQUESTED'
+  | 'RESERVATION_CREATED'
+  | 'ACCOUNT_SECURITY';
+export type ApiChannel = 'IN_APP' | 'EMAIL' | 'PUSH';
 
 export interface StaffRow {
   id: string;
   name: string;
-  phone: string;
-  role: Role;
-  shift: Shift;
+  email: string;
+  phone: string | null;
+  role: ApiRole;
+  shift: ApiShift | null;
   pin: string;
+  createdAt: string;
 }
 export interface TableRow {
   id: string;
   name: string;
   seats: number;
-  zone: Zone;
-  status: TableStatus;
+  zone: ApiZone;
+  status: ApiTableStatus;
+  qrToken: string;
 }
 export interface CategoryRow {
   id: string;
+  slug: string;
   nameVi: string;
   nameEn: string;
   sortOrder: number;
 }
 export interface DishRow {
   id: string;
+  categoryId: string;
   nameVi: string;
   nameEn: string;
   price: number;
-  categoryId: string;
   inStock: boolean;
+  featured: boolean;
   imageUrl: string | null;
+  updatedAt: string;
 }
 export interface OrderItemRow {
+  id: string;
+  dishId: string;
+  nameVi: string;
+  nameEn: string;
+  unitPrice: number;
+  qty: number;
+  /** Preset keys shared with the web app (`not_spicy`…) or free text. */
+  notes: string[];
+}
+export interface OrderRow {
+  id: string;
+  number: number;
+  status: ApiOrderStatus;
+  tableId: string;
+  waiterId: string;
+  paid: boolean;
+  createdAt: string;
+  acceptedAt: string | null;
+  readyAt: string | null;
+  servedAt: string | null;
+  items: OrderItemRow[];
+}
+export interface BillLineRow {
   dishId: string;
   nameVi: string;
   nameEn: string;
   qty: number;
-  notes: NoteCode[];
-  price: number;
-}
-export interface OrderRow {
-  id: string;
-  number: string;
-  tableId: string;
-  status: OrderStatus;
-  waiterId: string;
-  createdAt: string;
-  items: OrderItemRow[];
+  unitPrice: number;
+  total: number;
 }
 export interface PaymentRow {
   id: string;
-  invoiceNo: string;
-  tableId: string;
-  tableName: string;
-  method: PaymentMethod;
+  number: number;
+  code: string;
+  tableId: string | null;
+  tableName: string | null;
+  method: ApiPaymentMethod;
+  lines: BillLineRow[];
+  subtotal: number;
+  vat: number;
   total: number;
-  paidAt: string;
-}
-export interface NotificationPrefsRow {
-  orderReady: boolean;
-  orderCreated: boolean;
-  orderLate: boolean;
-  payment: boolean;
+  cashierName: string | null;
+  createdAt: string;
 }
 
-export const SHIFT_HOURS: Record<Shift, string> = {
-  morning: '06:00–14:00',
-  afternoon: '14:00–22:00',
-  evening: '17:00–23:00',
-  fullTime: '08:00–22:00',
-};
+export const NOTIFICATION_TYPES: readonly ApiNotificationType[] = [
+  'ORDER_CREATED',
+  'ORDER_READY',
+  'ORDER_LATE',
+  'TABLE_CALL_STAFF',
+  'TABLE_BILL_REQUESTED',
+  'RESERVATION_CREATED',
+  'ACCOUNT_SECURITY',
+];
+
+/** Server defaults when a user has no stored override (servo-web notifications/domain). */
+const PUSH_BY_DEFAULT = new Set<ApiNotificationType>([
+  'ORDER_READY',
+  'ORDER_LATE',
+  'TABLE_CALL_STAFF',
+  'TABLE_BILL_REQUESTED',
+]);
+const EMAIL_BY_DEFAULT = new Set<ApiNotificationType>(['ACCOUNT_SECURITY', 'RESERVATION_CREATED']);
+
+export const defaultPrefs = (): Record<ApiNotificationType, Record<ApiChannel, boolean>> =>
+  Object.fromEntries(
+    NOTIFICATION_TYPES.map((type) => [
+      type,
+      { IN_APP: true, EMAIL: EMAIL_BY_DEFAULT.has(type), PUSH: PUSH_BY_DEFAULT.has(type) },
+    ]),
+  ) as Record<ApiNotificationType, Record<ApiChannel, boolean>>;
 
 const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
+const SEED_TIME = minutesAgo(60 * 24 * 30);
 
-const item = (dish: DishRow, qty: number, notes: NoteCode[] = []): OrderItemRow => ({
+let itemSeq = 0;
+const item = (dish: DishRow, qty: number, notes: string[] = []): OrderItemRow => ({
+  id: `oi${++itemSeq}`,
   dishId: dish.id,
   nameVi: dish.nameVi,
   nameEn: dish.nameEn,
+  unitPrice: dish.price,
   qty,
   notes,
-  price: dish.price,
 });
 
 const seed = () => {
+  const s = (
+    id: string,
+    name: string,
+    email: string,
+    role: ApiRole,
+    phone: string,
+    shift: ApiShift,
+    pin: string,
+  ): StaffRow => ({ id, name, email, role, phone, shift, pin, createdAt: SEED_TIME });
   const staff: StaffRow[] = [
-    {
-      id: 's1',
-      name: 'Nguyễn Thị Linh',
-      role: 'waiter',
-      phone: '0903118274',
-      shift: 'afternoon',
-      pin: '1234',
-    },
-    {
-      id: 's2',
-      name: 'Trần Văn Khoa',
-      role: 'waiter',
-      phone: '0912445809',
-      shift: 'morning',
-      pin: '1111',
-    },
-    {
-      id: 's3',
-      name: 'Lê Minh Đức',
-      role: 'chef',
-      phone: '0987220134',
-      shift: 'afternoon',
-      pin: '2345',
-    },
-    {
-      id: 's4',
-      name: 'Phạm Hoài An',
-      role: 'chef',
-      phone: '0935771620',
-      shift: 'evening',
-      pin: '2222',
-    },
-    {
-      id: 's5',
-      name: 'Võ Thanh Hà',
-      role: 'manager',
-      phone: '0977300512',
-      shift: 'fullTime',
-      pin: '3456',
-    },
+    s('s1', 'Nguyễn Thị Linh', 'linh@servo.vn', 'WAITER', '0903118274', 'AFTERNOON', '1234'),
+    s('s2', 'Trần Văn Khoa', 'khoa@servo.vn', 'WAITER', '0912445809', 'MORNING', '1111'),
+    s('s3', 'Lê Minh Đức', 'duc@servo.vn', 'CHEF', '0987220134', 'AFTERNOON', '2345'),
+    s('s4', 'Phạm Hoài An', 'an@servo.vn', 'CHEF', '0935771620', 'EVENING', '2222'),
+    s('s5', 'Võ Thanh Hà', 'ha@servo.vn', 'MANAGER', '0977300512', 'FULL_TIME', '3456'),
   ];
+  const t = (
+    id: string,
+    name: string,
+    seats: number,
+    zone: ApiZone,
+    status: ApiTableStatus,
+  ): TableRow => ({ id, name, seats, zone, status, qrToken: `qr-${id}` });
   const tables: TableRow[] = [
-    { id: 't1', name: 'B01', seats: 2, zone: 'indoor', status: 'free' },
-    { id: 't2', name: 'B02', seats: 4, zone: 'indoor', status: 'serving' },
-    { id: 't3', name: 'B03', seats: 4, zone: 'indoor', status: 'billing' },
-    { id: 't4', name: 'B04', seats: 6, zone: 'indoor', status: 'free' },
-    { id: 't5', name: 'B05', seats: 2, zone: 'indoor', status: 'serving' },
-    { id: 't6', name: 'B06', seats: 8, zone: 'indoor', status: 'free' },
-    { id: 't7', name: 'T01', seats: 4, zone: 'outdoor', status: 'serving' },
-    { id: 't8', name: 'T02', seats: 4, zone: 'outdoor', status: 'free' },
-    { id: 't9', name: 'T03', seats: 6, zone: 'outdoor', status: 'billing' },
+    t('t1', 'B01', 2, 'INDOOR', 'FREE'),
+    t('t2', 'B02', 4, 'INDOOR', 'SERVING'),
+    t('t3', 'B03', 4, 'INDOOR', 'BILLING'),
+    t('t4', 'B04', 6, 'INDOOR', 'FREE'),
+    t('t5', 'B05', 2, 'INDOOR', 'SERVING'),
+    t('t6', 'B06', 8, 'INDOOR', 'FREE'),
+    t('t7', 'T01', 4, 'OUTDOOR', 'SERVING'),
+    t('t8', 'T02', 4, 'OUTDOOR', 'FREE'),
+    t('t9', 'T03', 6, 'OUTDOOR', 'BILLING'),
   ];
   const categories: CategoryRow[] = [
-    { id: 'starters', nameVi: 'Khai vị', nameEn: 'Starters', sortOrder: 1 },
-    { id: 'mains', nameVi: 'Món chính', nameEn: 'Mains', sortOrder: 2 },
-    { id: 'hotpot-grill', nameVi: 'Lẩu & Nướng', nameEn: 'Hotpot & Grill', sortOrder: 3 },
-    { id: 'drinks', nameVi: 'Đồ uống', nameEn: 'Drinks', sortOrder: 4 },
-    { id: 'desserts', nameVi: 'Tráng miệng', nameEn: 'Desserts', sortOrder: 5 },
+    { id: 'starters', slug: 'starters', nameVi: 'Khai vị', nameEn: 'Starters', sortOrder: 1 },
+    { id: 'mains', slug: 'mains', nameVi: 'Món chính', nameEn: 'Mains', sortOrder: 2 },
+    {
+      id: 'hotpot-grill',
+      slug: 'hotpot-grill',
+      nameVi: 'Lẩu & Nướng',
+      nameEn: 'Hotpot & Grill',
+      sortOrder: 3,
+    },
+    { id: 'drinks', slug: 'drinks', nameVi: 'Đồ uống', nameEn: 'Drinks', sortOrder: 4 },
+    { id: 'desserts', slug: 'desserts', nameVi: 'Tráng miệng', nameEn: 'Desserts', sortOrder: 5 },
   ];
   const d = (
     id: string,
@@ -161,12 +199,14 @@ const seed = () => {
     inStock = true,
   ): DishRow => ({
     id,
+    categoryId,
     nameVi,
     nameEn,
     price,
-    categoryId,
     inStock,
+    featured: false,
     imageUrl: null,
+    updatedAt: SEED_TIME,
   });
   const dishes: DishRow[] = [
     d('d101', 'Nem cuốn tôm thịt', 'Fresh spring rolls', 65000, 'starters'),
@@ -186,52 +226,43 @@ const seed = () => {
     d('d502', 'Kem dừa', 'Coconut ice cream', 55000, 'desserts'),
   ];
   const byId = (id: string) => dishes.find((x) => x.id === id) as DishRow;
+  const o = (
+    number: number,
+    tableId: string,
+    status: ApiOrderStatus,
+    waiterId: string,
+    ageMinutes: number,
+    items: OrderItemRow[],
+  ): OrderRow => ({
+    id: `o${number}`,
+    number,
+    status,
+    tableId,
+    waiterId,
+    paid: false,
+    createdAt: minutesAgo(ageMinutes),
+    acceptedAt: status === 'PENDING' ? null : minutesAgo(ageMinutes - 1),
+    readyAt: status === 'READY' || status === 'SERVED' ? minutesAgo(1) : null,
+    servedAt: status === 'SERVED' ? minutesAgo(1) : null,
+    items,
+  });
+  itemSeq = 0;
   const orders: OrderRow[] = [
-    {
-      id: 'o1042',
-      number: '#1042',
-      tableId: 't2',
-      status: 'cooking',
-      waiterId: 's1',
-      createdAt: minutesAgo(14),
-      items: [item(byId('d201'), 2, ['notSpicy']), item(byId('d203'), 1)],
-    },
-    {
-      id: 'o1043',
-      number: '#1043',
-      tableId: 't5',
-      status: 'pending',
-      waiterId: 's2',
-      createdAt: minutesAgo(4),
-      items: [item(byId('d301'), 1, ['extraVeg']), item(byId('d403'), 4, ['lessIce'])],
-    },
-    {
-      id: 'o1044',
-      number: '#1044',
-      tableId: 't7',
-      status: 'ready',
-      waiterId: 's1',
-      createdAt: minutesAgo(21),
-      items: [item(byId('d302'), 2)],
-    },
-    {
-      id: 'o1045',
-      number: '#1045',
-      tableId: 't3',
-      status: 'served',
-      waiterId: 's2',
-      createdAt: minutesAgo(38),
-      items: [item(byId('d204'), 1), item(byId('d401'), 3, ['lessIce']), item(byId('d501'), 2)],
-    },
-    {
-      id: 'o1046',
-      number: '#1046',
-      tableId: 't9',
-      status: 'served',
-      waiterId: 's1',
-      createdAt: minutesAgo(52),
-      items: [item(byId('d202'), 2), item(byId('d101'), 2)],
-    },
+    o(1042, 't2', 'COOKING', 's1', 14, [
+      item(byId('d201'), 2, ['not_spicy']),
+      item(byId('d203'), 1),
+    ]),
+    o(1043, 't5', 'PENDING', 's2', 4, [
+      item(byId('d301'), 1, ['extra_veggies']),
+      item(byId('d403'), 4, ['less_ice']),
+    ]),
+    o(1044, 't7', 'READY', 's1', 21, [item(byId('d302'), 2)]),
+    o(1045, 't3', 'SERVED', 's2', 38, [
+      item(byId('d204'), 1),
+      item(byId('d401'), 3, ['less_ice']),
+      item(byId('d501'), 2),
+    ]),
+    o(1046, 't9', 'SERVED', 's1', 52, [item(byId('d202'), 2), item(byId('d101'), 2)]),
   ];
   return {
     staff,
@@ -241,10 +272,13 @@ const seed = () => {
     orders,
     payments: [] as PaymentRow[],
     devices: new Map<string, { platform: string; staffId: string }>(),
-    notificationPrefs: new Map<string, NotificationPrefsRow>(),
-    seq: 1048,
-    revenue: 18_420_000,
-    orderCount: 42,
+    /** Stored preference matrices per user (absent = server defaults). */
+    notificationPrefs: new Map<string, Record<ApiNotificationType, Record<ApiChannel, boolean>>>(),
+    seq: 1046,
+    paymentSeq: 7441,
+    revenueToday: 18_420_000,
+    revenueYesterday: 16_450_000,
+    ordersToday: 42,
     lateThresholdMinutes: 15,
     failedPins: new Map<string, { count: number; lockedUntil: number }>(),
   };

@@ -24,7 +24,7 @@ import {
 } from '../../domain';
 import { useSaveStaff, useStaffMember } from '../hooks/use-staff';
 
-const FIELDS = ['name', 'phone', 'role', 'shift', 'pin'] as const;
+const FIELDS = ['name', 'email', 'phone', 'role', 'shift', 'pin'] as const;
 type Field = (typeof FIELDS)[number];
 const isField = (key: string): key is Field => (FIELDS as readonly string[]).includes(key);
 
@@ -103,9 +103,12 @@ function StaffForm({
   const fieldError = (field: Field) => {
     const message = formState.errors[field]?.message;
     if (!message) return undefined;
-    if (message === 'duplicatePhone') return t('duplicatePhone');
+    if (message === 'duplicateEmail') return t('duplicateEmail');
+    if (message === 'duplicatePin') return t('duplicatePin');
     if (message === 'tooLong') return tv('tooLong', { max: NAME_MAX });
-    if (message === 'required' || message === 'phone' || message === 'pin') return tv(message);
+    if (message === 'required' || message === 'email' || message === 'phone' || message === 'pin') {
+      return tv(message);
+    }
     return message;
   };
 
@@ -145,6 +148,24 @@ function StaffForm({
             maxLength={NAME_MAX}
             error={fieldError('name')}
             testID="staff-name"
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="email"
+        render={({ field }) => (
+          <TextField
+            label={t('emailLabel')}
+            value={field.value}
+            onChangeText={field.onChange}
+            onBlur={field.onBlur}
+            placeholder={t('emailPlaceholder')}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoComplete="email"
+            error={fieldError('email')}
+            testID="staff-email"
           />
         )}
       />
@@ -218,22 +239,27 @@ function StaffForm({
   );
 }
 
+/** 409 conflicts the API reports by code, and the field each one belongs to. */
+const CONFLICT_FIELDS: Readonly<Record<string, { field: Field; message: string }>> = {
+  EMAIL_TAKEN: { field: 'email', message: 'duplicateEmail' },
+  STAFF_PIN_TAKEN: { field: 'pin', message: 'duplicatePin' },
+};
+
 /**
- * Puts backend field errors (422 `fieldErrors`, 409 duplicate phone) under their fields.
+ * Puts backend errors under their fields: 400 `fieldErrors` and the 409 duplicate email / PIN.
  * Returns false when the error is not about a field, so the caller shows a toast instead.
  */
 const applyServerErrors = (error: unknown, setError: UseFormSetError<StaffFormValues>) => {
   if (!isAppError(error)) return false;
-  const fields = Object.entries(error.fieldErrors ?? {}).flatMap(([key, code]) =>
-    isField(key) ? [{ key, code }] : [],
-  );
-  fields.forEach(({ key, code }, index) => {
-    const message =
-      code === 'duplicate' && key === 'phone'
-        ? 'duplicatePhone'
-        : key === 'name' || key === 'role' || key === 'shift'
-          ? 'required'
-          : key;
+  const conflict = error.code ? CONFLICT_FIELDS[error.code] : undefined;
+  if (conflict) {
+    setError(conflict.field, { type: 'server', message: conflict.message }, { shouldFocus: true });
+    return true;
+  }
+  const fields = Object.keys(error.fieldErrors ?? {}).filter(isField);
+  fields.forEach((key, index) => {
+    // The API's messages are codes (`invalid_phone`): show this form's own message per field.
+    const message = key === 'name' || key === 'role' || key === 'shift' ? 'required' : key;
     setError(key, { type: 'server', message }, { shouldFocus: index === 0 });
   });
   return fields.length > 0;

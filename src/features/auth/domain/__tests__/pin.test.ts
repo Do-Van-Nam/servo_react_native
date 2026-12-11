@@ -24,11 +24,15 @@ describe('PIN rules', () => {
   });
 
   it('classifies sign-in errors for the PIN screen', () => {
-    expect(toSignInFailure(appError('unauthorized', 'x', { code: 'PIN_INVALID' }))).toEqual({
-      type: 'invalidPin',
-    });
+    expect(toSignInFailure(appError('unauthorized', 'x', { code: 'INVALID_CREDENTIALS' }))).toEqual(
+      {
+        type: 'invalidPin',
+      },
+    );
     expect(
-      toSignInFailure(appError('rateLimited', 'x', { code: 'PIN_LOCKED', retryAfterSeconds: 12 })),
+      toSignInFailure(
+        appError('rateLimited', 'x', { code: 'RATE_LIMITED', retryAfterSeconds: 12 }),
+      ),
     ).toEqual({ type: 'locked', retryAfterSeconds: 12 });
     expect(toSignInFailure(appError('rateLimited', 'x'))).toEqual({
       type: 'locked',

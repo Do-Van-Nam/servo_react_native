@@ -54,14 +54,9 @@ describe('DashboardScreen', () => {
         HttpResponse.json({
           revenueToday: 1_000_000,
           revenueDeltaPct: -8,
-          orderCount: 4,
-          avgPerOrder: 250_000,
-          tablesTotal: 4,
-          tablesFree: 4,
-          tablesServing: 0,
-          tablesBilling: 0,
-          ticketsInKitchen: 0,
-          readyCount: 0,
+          ordersToday: 4,
+          avgOrderValue: 250_000,
+          ordersInKitchen: 0,
         }),
       ),
     );

@@ -9,7 +9,8 @@ export interface HttpRequest<T> {
   url: string;
   /** Validates (and types) the response body. Use `z.void()`/`z.unknown()` for empty bodies. */
   schema: ZodType<T>;
-  params?: Record<string, string | number | boolean | undefined>;
+  /** Query string. Arrays repeat the key (`status=A&status=B`); undefined values are dropped. */
+  params?: Record<string, string | number | boolean | readonly string[] | undefined>;
   body?: unknown;
   headers?: Record<string, string>;
   signal?: AbortSignal;

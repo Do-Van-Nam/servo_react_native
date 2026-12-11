@@ -10,8 +10,8 @@ export interface BillingUseCases {
   /** Collects payment for the whole bill. Refuses an empty bill without calling the backend. */
   pay(bill: Bill, method: PaymentMethod): Promise<Result<Receipt, AppError>>;
   getReceipt(paymentId: string): Promise<Result<Receipt, AppError>>;
-  printReceipt(paymentId: string): Promise<Result<void, AppError>>;
-  sendReceipt(paymentId: string): Promise<Result<void, AppError>>;
+  /** Emails the receipt to the guest. */
+  sendReceipt(paymentId: string, email: string): Promise<Result<void, AppError>>;
 }
 
 export const createBillingUseCases = (repository: BillingRepository): BillingUseCases => ({
@@ -22,6 +22,5 @@ export const createBillingUseCases = (repository: BillingRepository): BillingUse
       ? repository.pay(bill.tableId, method)
       : err(appError('conflict', 'Nothing to pay', { code: 'EMPTY_BILL' })),
   getReceipt: (paymentId) => repository.getReceipt(paymentId),
-  printReceipt: (paymentId) => repository.printReceipt(paymentId),
-  sendReceipt: (paymentId) => repository.sendReceipt(paymentId),
+  sendReceipt: (paymentId, email) => repository.sendReceipt(paymentId, email.trim()),
 });

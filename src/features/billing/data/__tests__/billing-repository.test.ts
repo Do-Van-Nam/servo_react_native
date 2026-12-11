@@ -18,7 +18,7 @@ describe('billing repository (mock API)', () => {
 
     expect(bill).toMatchObject({ tableId: 't3', tableName: 'B03', vatRate: 0.08 });
     expect(bill.lines.length).toBeGreaterThan(0);
-    expect(bill.lines.some((l) => l.notes.includes('lessIce'))).toBe(true);
+    expect(bill.subtotal).toBe(bill.lines.reduce((sum, l) => sum + l.qty * l.price, 0));
     expect(bill.total).toBe(bill.subtotal + bill.vat);
     expect(bill.vat).toBe(Math.round(bill.subtotal * 0.08));
   });
@@ -26,7 +26,7 @@ describe('billing repository (mock API)', () => {
   it('marks a serving table as awaiting payment', async () => {
     const billing = await setup();
     await expect(billing.requestBill('t2')).resolves.toEqual({ ok: true, value: undefined });
-    expect(db.tables.find((t) => t.id === 't2')?.status).toBe('billing');
+    expect(db.tables.find((t) => t.id === 't2')?.status).toBe('BILLING');
   });
 
   it('collects payment, frees the table and returns the receipt', async () => {
@@ -43,11 +43,12 @@ describe('billing repository (mock API)', () => {
       total: bill.value.total,
       invoiceNo: expect.stringMatching(/^HD\d+$/),
     });
-    expect(db.tables.find((t) => t.id === 't9')?.status).toBe('free');
+    expect(db.tables.find((t) => t.id === 't9')?.status).toBe('FREE');
 
     await expect(billing.getReceipt(paid.value.paymentId)).resolves.toEqual(paid);
-    await expect(billing.printReceipt(paid.value.paymentId)).resolves.toMatchObject({ ok: true });
-    await expect(billing.sendReceipt(paid.value.paymentId)).resolves.toMatchObject({ ok: true });
+    await expect(
+      billing.sendReceipt(paid.value.paymentId, 'guest@example.com'),
+    ).resolves.toMatchObject({ ok: true });
   });
 
   it('reports an unknown payment as notFound', async () => {

@@ -43,8 +43,8 @@ export const useDishes = (filter: DishFilter, { enabled = true }: { enabled?: bo
   const query = useInfiniteQuery({
     queryKey: menuKeys.dishes(filter),
     queryFn: ({ pageParam }) => unwrap(menu.getDishes(filter, pageParam)),
-    initialPageParam: 1,
-    getNextPageParam: (last: Page<Dish>) => (hasNextPage(last) ? last.page + 1 : undefined),
+    initialPageParam: null as string | null,
+    getNextPageParam: (last: Page<Dish>) => (hasNextPage(last) ? last.nextCursor : undefined),
     enabled,
   });
   const dishes = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
@@ -65,7 +65,7 @@ export const useMenuStats = () => {
   return useQuery({ queryKey: menuKeys.stats(), queryFn: () => unwrap(menu.getStats()) });
 };
 
-type DishPages = InfiniteData<Page<Dish>, number>;
+type DishPages = InfiniteData<Page<Dish>, string | null>;
 
 const patchDish = (data: DishPages | undefined, id: string, fn: (d: Dish) => Dish) =>
   data && {

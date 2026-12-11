@@ -9,18 +9,28 @@ const prefs: NotificationPrefs = {
   orderReady: true,
   orderCreated: true,
   orderLate: true,
-  payment: false,
+  callStaff: true,
+  billRequested: true,
+  reservationCreated: false,
 };
 
 describe('notification prefs', () => {
   it('lists only the types each role receives', () => {
-    expect(prefKeysForRole('waiter')).toEqual(['orderReady']);
+    expect(prefKeysForRole('waiter')).toEqual(['orderReady', 'callStaff', 'billRequested']);
     expect(prefKeysForRole('chef')).toEqual(['orderCreated', 'orderLate']);
-    expect(prefKeysForRole('manager')).toEqual(['orderLate', 'payment']);
+    expect(prefKeysForRole('manager')).toEqual([
+      'orderCreated',
+      'orderLate',
+      'billRequested',
+      'reservationCreated',
+    ]);
   });
 
   it('changes one type and keeps the rest', () => {
-    expect(withPref(prefs, 'payment', true)).toEqual({ ...prefs, payment: true });
+    expect(withPref(prefs, 'reservationCreated', true)).toEqual({
+      ...prefs,
+      reservationCreated: true,
+    });
   });
 
   it('saves the whole set when one type changes', async () => {

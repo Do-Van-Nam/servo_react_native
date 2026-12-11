@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 import type { LocalizedName } from '@/core/types';
 
 /** How the guest paid (W4 method cards). */
@@ -60,3 +62,6 @@ export const computeTotals = (
 
 /** A bill can be paid only when something was ordered. */
 export const canPay = (bill: Pick<Bill, 'lines'>): boolean => bill.lines.length > 0;
+
+/** Address the receipt is emailed to (W5 "Gửi hóa đơn"). */
+export const isReceiptEmail = (value: string): boolean => z.email().safeParse(value.trim()).success;

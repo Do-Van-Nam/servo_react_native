@@ -33,15 +33,13 @@ export interface DishFilter {
   readonly inStock?: boolean;
 }
 
-/** One page of a paginated list (`page` starts at 1). */
+/** One page of a cursor-paginated list; `nextCursor` is null on the last page. */
 export interface Page<T> {
   readonly items: readonly T[];
-  readonly page: number;
-  readonly limit: number;
-  readonly total: number;
+  readonly nextCursor: string | null;
 }
 
-export const hasNextPage = (p: Page<unknown>): boolean => p.page * p.limit < p.total;
+export const hasNextPage = (p: Page<unknown>): boolean => p.nextCursor !== null;
 
 /** Dish name in the UI language (falls back to Vietnamese when there is no English name). */
 export const dishName = (dish: Pick<Dish, 'nameVi' | 'nameEn'>, lang: Language): string =>
